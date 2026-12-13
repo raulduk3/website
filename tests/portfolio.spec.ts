@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-test("introduces Richard and links only the three approved websites", async ({
+test("introduces Richard and links only the two approved websites", async ({
   page,
 }) => {
   const errors: string[] = [];
@@ -15,20 +15,15 @@ test("introduces Richard and links only the three approved websites", async ({
     page.getByText("Web Developer & AI Engineer", { exact: true }),
   ).toBeVisible();
   const websites = page.getByRole("region", { name: "Selected websites" });
-  await expect(websites.getByRole("article")).toHaveCount(3);
+  await expect(websites.getByRole("article")).toHaveCount(2);
   await expect(
     websites.getByRole("link", { name: /Jonah White/ }),
   ).toHaveAttribute("href", "https://www.jonahwhitepxp.com/");
   await expect(
     websites.getByRole("link", { name: /Joaquín Morales/ }),
   ).toHaveAttribute("href", "https://www.joaquinmoralesdp.com/");
-  await expect(
-    websites.getByRole("link", { name: /AirLogic/ }),
-  ).toHaveAttribute("href", "https://airlogicchi.com/");
-  await expect(
-    websites.getByText("Coming soon", { exact: true }),
-  ).toBeVisible();
-  await expect(page.locator('a[href^="https://"]')).toHaveCount(3);
+  await expect(websites.getByText(/AirLogic/)).toHaveCount(0);
+  await expect(page.locator('a[href^="https://"]')).toHaveCount(2);
   await expect(
     page.locator('a[href="mailto:rawalvarez731@gmail.com"]'),
   ).toBeVisible();
@@ -70,7 +65,7 @@ test("the page and native previews work without JavaScript", async ({
       page.getByRole("heading", { name: "Richard Álvarez", exact: true }),
     ).toBeVisible();
     const projects = page.getByRole("region", { name: "Selected websites" });
-    await expect(projects.getByRole("link")).toHaveCount(3);
+    await expect(projects.getByRole("link")).toHaveCount(2);
     const project = page.getByRole("article", { name: "Joaquín Morales" });
     await project.getByText("Preview website", { exact: true }).click();
     await expect(project.getByRole("img")).toBeVisible();
@@ -163,6 +158,37 @@ for (const width of [320, 390, 768, 1440]) {
       path: testInfo.outputPath(`portfolio-${width}.png`),
       fullPage: true,
     });
+  });
+}
+
+for (const [width, height] of [
+  [320, 454],
+  [375, 548],
+  [390, 664],
+  [568, 320],
+  [667, 331],
+  [844, 340],
+  [1024, 600],
+  [1366, 650],
+  [1440, 780],
+  [1920, 950],
+]) {
+  test(`fits on one screen at ${width}x${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    await page.evaluate(() => document.fonts.ready);
+    await expect(
+      page.getByRole("button", { name: "Copy email address", exact: true }),
+    ).toBeVisible();
+    await expect(page.locator("footer")).toBeInViewport({ ratio: 1 });
+    const size = await page.evaluate(() => ({
+      contentHeight: document.documentElement.scrollHeight,
+      viewportHeight: window.innerHeight,
+      contentWidth: document.documentElement.scrollWidth,
+      viewportWidth: window.innerWidth,
+    }));
+    expect(size.contentHeight).toBe(size.viewportHeight);
+    expect(size.contentWidth).toBe(size.viewportWidth);
   });
 }
 
