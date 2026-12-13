@@ -191,3 +191,25 @@ test("serves the existing documents and correct portfolio metadata", async ({
   expect(icon.status()).toBe(200);
   expect(icon.headers()["content-type"]).toBe("image/png");
 });
+
+test("serves the page about work with AI agents", async ({ page, request }) => {
+  const response = await request.get("/how-i-work-with-ai");
+  expect(response.status()).toBe(200);
+  expect(response.headers()["content-type"]).toContain("text/html");
+
+  await page.goto("/how-i-work-with-ai");
+  await expect(page).toHaveTitle("How I work with AI agents");
+  await expect(
+    page.getByRole("heading", { level: 1, name: "How I work with AI agents" }),
+  ).toBeVisible();
+  expect(
+    await page
+      .locator('link[rel="canonical"]')
+      .evaluate((element: HTMLLinkElement) => element.href),
+  ).toBe("https://richardalvarez.info/how-i-work-with-ai");
+
+  const sitemap = await request.get("/sitemap.xml");
+  expect(await sitemap.text()).toContain(
+    "https://richardalvarez.info/how-i-work-with-ai",
+  );
+});
