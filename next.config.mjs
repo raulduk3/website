@@ -1,7 +1,13 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   async rewrites() {
-    return [{ source: "/d", destination: "/d.sh" }];
+    return [
+      { source: "/d", destination: "/d.sh" },
+      {
+        source: "/how-i-work-with-ai",
+        destination: "/how-i-work-with-ai.html",
+      },
+    ];
   },
   async headers() {
     return [

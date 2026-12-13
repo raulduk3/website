@@ -1,4 +1,5 @@
 {
+  "root": true,
   "extends": ["next/core-web-vitals", "next/typescript"],
   "ignorePatterns": ["next-env.d.ts", ".next/**", "test-results/**", "playwright-report/**"]
 }
