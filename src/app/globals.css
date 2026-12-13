@@ -2,6 +2,22 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Spacing for a tall screen. The media queries at the end of this file make it smaller. */
+:root {
+  --pad-top: 32px;
+  --gap-header: 24px;
+  --gap-intro: 12px;
+  --gap-section: 24px;
+  --pad-section: 16px;
+  --gap-heading: 12px;
+  --gap-project: 16px;
+  --tap: 32px;
+  --tap-pad-link: 4px;
+  --tap-pad-control: 5px;
+  --footer-top: 24px;
+  --footer-bottom: 32px;
+}
+
 html {
   min-height: 100%;
   background: #f5f2e9;
@@ -25,11 +41,11 @@ footer {
 }
 
 main {
-  padding-top: 32px;
+  padding-top: var(--pad-top);
 }
 
 header {
-  margin-bottom: 24px;
+  margin-bottom: var(--gap-header);
   text-align: center;
 }
 
@@ -53,17 +69,17 @@ p {
 }
 
 .introduction p + p {
-  margin-top: 12px;
+  margin-top: var(--gap-intro);
 }
 
 main > section {
-  margin-top: 24px;
-  padding-top: 16px;
+  margin-top: var(--gap-section);
+  padding-top: var(--pad-section);
   border-top: 1px solid #d5d0c4;
 }
 
 h2 {
-  margin-bottom: 12px;
+  margin-bottom: var(--gap-heading);
 }
 
 h3 {
@@ -122,7 +138,7 @@ summary:focus-visible {
 
 .project-list {
   display: grid;
-  gap: 16px;
+  gap: var(--gap-project);
 }
 
 .project-heading {
@@ -136,7 +152,7 @@ summary:focus-visible {
 .contact-link {
   display: inline-flex;
   align-items: center;
-  min-height: 32px;
+  min-height: var(--tap);
 }
 
 .project-link {
@@ -147,7 +163,7 @@ summary:focus-visible {
 .contact-link {
   display: block;
   width: fit-content;
-  padding-block: 4px;
+  padding-block: var(--tap-pad-link);
   max-width: 100%;
   overflow-wrap: anywhere;
 }
@@ -162,8 +178,8 @@ summary:focus-visible {
 
 .project-disclosure summary {
   width: fit-content;
-  min-height: 32px;
-  padding-block: 5px;
+  min-height: var(--tap);
+  padding-block: var(--tap-pad-control);
   cursor: pointer;
 }
 
@@ -175,8 +191,8 @@ summary:focus-visible {
 }
 
 .copy-email button {
-  min-height: 32px;
-  padding-block: 5px;
+  min-height: var(--tap);
+  padding-block: var(--tap-pad-control);
   color: #292923;
   text-align: left;
 }
@@ -190,8 +206,173 @@ summary:focus-visible {
 }
 
 footer {
-  margin-block: 24px 32px;
+  margin-block: var(--footer-top) var(--footer-bottom);
   color: #626158;
   font-size: 0.875rem;
   text-align: center;
+}
+
+/*
+ * Fit the page on one screen.
+ * Each step applies below a screen height. The page has no vertical scroll
+ * while the previews stay closed.
+ */
+
+/*
+ * Step 1: less space between the parts.
+ * A narrow screen wraps more lines, so each step starts sooner there.
+ */
+@media (max-height: 839px), (max-width: 359px) and (max-height: 899px) {
+  :root {
+    --pad-top: 20px;
+    --gap-header: 14px;
+    --gap-intro: 6px;
+    --gap-section: 14px;
+    --pad-section: 10px;
+    --gap-heading: 4px;
+    --gap-project: 8px;
+    --tap: 28px;
+    --tap-pad-link: 2px;
+    --tap-pad-control: 3px;
+    --footer-top: 14px;
+    --footer-bottom: 16px;
+  }
+}
+
+/* Step 2: put the preview control on the project name line and the links in rows. */
+@media (max-height: 689px), (max-width: 359px) and (max-height: 779px) {
+  :root {
+    --extra: 0px;
+    --pad-top: calc(0.75rem + var(--extra));
+    --gap-header: calc(0.5rem + var(--extra));
+    --gap-intro: 0.25rem;
+    --gap-section: calc(0.5rem + var(--extra));
+    --pad-section: calc(0.375rem + var(--extra) / 2);
+    --gap-heading: 0.125rem;
+    --gap-project: calc(0.25rem + var(--extra) / 2);
+    --tap: 24px;
+    --tap-pad-link: 0px;
+    --tap-pad-control: 1px;
+    --footer-top: calc(0.5rem + var(--extra));
+    --footer-bottom: calc(0.5rem + var(--extra));
+  }
+
+  /* The text becomes smaller only when the screen is too short or too narrow. */
+  html {
+    font-size: clamp(13px, min(100svh / 31, 5vw), 16px);
+  }
+
+  body {
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+
+  .project-list article {
+    position: relative;
+  }
+
+  .project-heading {
+    padding-right: 8.5em;
+  }
+
+  .project-disclosure summary {
+    position: absolute;
+    top: 0;
+    right: 0;
+  }
+
+  .contact {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 1rem;
+  }
+
+  .contact h2 {
+    flex-basis: 100%;
+  }
+
+  .copy-email {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 0.5rem;
+  }
+
+  .copy-email p:not(:empty) {
+    margin-bottom: 0;
+  }
+}
+
+/* Give the spare height back to the space between the parts. */
+@media (max-height: 689px) and (min-width: 360px) {
+  :root {
+    --extra: clamp(0px, (100svh - 500px) / 8, 16px);
+  }
+}
+
+/* A narrow screen wraps more lines, so its text becomes smaller sooner. */
+@media (max-width: 359px) and (max-height: 779px) {
+  html {
+    font-size: clamp(13px, min(100svh / 36, 5vw), 16px);
+  }
+}
+
+/*
+ * Step 3: a short and wide screen (a phone on its side) gets two columns.
+ * The footer moves to the bottom of the left column. This gives its line
+ * to the space between the parts.
+ */
+@media (max-height: 540px) and (min-width: 540px) {
+  :root {
+    --pad-top: 1.25rem;
+    --gap-header: 0.75rem;
+    --gap-intro: 0.5rem;
+    --gap-section: 1rem;
+    --pad-section: 0.75rem;
+    --gap-heading: 0.375rem;
+    --gap-project: 0.75rem;
+    --footer-top: -1.225rem;
+    --footer-bottom: 1.25rem;
+  }
+
+  /* The width limit keeps the same words on each line, so no line wraps. */
+  html {
+    font-size: clamp(13px, min(100svh / 21.5, 100vw / 45), 16px);
+  }
+
+  main,
+  footer {
+    width: min(46rem, calc(100% - 40px));
+  }
+
+  main {
+    display: grid;
+    grid-template-columns: 5fr 7fr;
+    grid-template-rows: auto 1fr auto;
+    column-gap: 2rem;
+  }
+
+  header,
+  .introduction {
+    grid-column: 1;
+  }
+
+  main > section {
+    grid-column: 2;
+  }
+
+  main > section:first-of-type {
+    grid-row: 1 / span 2;
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  /* The negative top margin is the height of the footer line (0.875rem x 1.4). */
+  footer {
+    width: calc((min(46rem, 100% - 40px) - 2rem) * 5 / 12);
+    margin-left: max(20px, calc((100% - 46rem) / 2));
+    margin-right: auto;
+  }
 }

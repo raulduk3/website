@@ -28,14 +28,6 @@ const projects: readonly Project[] = [
     preview: "/projects/joaquin-morales.jpg",
     status: "live",
   },
-  {
-    id: "airlogic",
-    name: "AirLogic",
-    href: "https://airlogicchi.com/",
-    description: "Chicago HVAC website and application. The public page currently says Coming soon.",
-    preview: "/projects/airlogic.jpg",
-    status: "coming-soon",
-  },
 ];
 
 const email = "rawalvarez731@gmail.com";
@@ -86,7 +78,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section aria-labelledby="contact-links">
+      <section aria-labelledby="contact-links" className="contact">
         <h2 id="contact-links">Links</h2>
         <Link href={`mailto:${email}`} className="contact-link">
           <span aria-hidden="true">→ </span><span className="link-label">{email}</span>
