@@ -32,6 +32,15 @@ const projects: readonly Project[] = [
 
 const email = "rawalvarez731@gmail.com";
 
+// The Avenir files have no arrow glyph. A drawn arrow has the same position and weight on each device.
+function Arrow() {
+  return (
+    <svg className="arrow" viewBox="0 0 20 12" aria-hidden="true" focusable="false">
+      <path d="M1 6H18M12.5 1.2 18 6l-5.5 4.8" fill="none" stroke="currentColor" strokeWidth="1.5" />
+    </svg>
+  );
+}
+
 export default function HomePage() {
   return (
     <main id="main-content" tabIndex={-1}>
@@ -55,7 +64,7 @@ export default function HomePage() {
               <div className="project-heading">
                 <h3 id={`${project.id}-title`}>
                   <a href={project.href} className="project-link">
-                    <span aria-hidden="true">→</span>
+                    <Arrow />
                     <span className="link-label">{project.name}</span>
                   </a>
                 </h3>
@@ -81,14 +90,14 @@ export default function HomePage() {
       <section aria-labelledby="contact-links" className="contact">
         <h2 id="contact-links">Links</h2>
         <Link href={`mailto:${email}`} className="contact-link">
-          <span aria-hidden="true">→ </span><span className="link-label">{email}</span>
+          <Arrow /><span className="link-label">{email}</span>
         </Link>
         <CopyEmailButton email={email} />
         <Link href="/Richard_Alvarez_Resume.pdf" className="contact-link">
-          <span aria-hidden="true">→ </span><span className="link-label">resume (PDF)</span>
+          <Arrow /><span className="link-label">resume (PDF)</span>
         </Link>
         <Link href="/Richard_Alvarez_CV.pdf" className="contact-link">
-          <span aria-hidden="true">→ </span><span className="link-label">academic CV (PDF)</span>
+          <Arrow /><span className="link-label">academic CV (PDF)</span>
         </Link>
       </section>
     </main>

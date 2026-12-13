@@ -91,23 +91,22 @@ a {
   text-decoration: none;
 }
 
+/* The label can wrap inside its link. */
 .link-label {
-  display: inline-block;
-  max-width: 100%;
-  line-height: 1.25;
-  padding-bottom: 0.25em;
-  background-image: linear-gradient(
-    to right,
-    rgb(41 41 35 / 35%),
-    rgb(41 41 35 / 55%) 30%,
-    rgb(41 41 35 / 40%) 65%,
-    rgb(41 41 35 / 50%)
-  );
-  background-position: left bottom;
-  background-repeat: no-repeat;
-  background-size: 100% 1px;
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
+  min-width: 0;
+}
+
+/*
+ * The arrow sits on the text baseline. The offset puts its center
+ * between the center of the lowercase letters and the center of the capitals.
+ */
+.arrow {
+  position: relative;
+  top: 0.03em;
+  flex: none;
+  width: 1em;
+  height: 0.6em;
+  margin-right: 0.35em;
 }
 
 a:hover,
@@ -150,21 +149,15 @@ summary:focus-visible {
 
 .project-link,
 .contact-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--tap);
-}
-
-.project-link {
+  display: flex;
   align-items: baseline;
-  gap: 0.3em;
+  width: fit-content;
+  max-width: 100%;
+  min-height: var(--tap);
+  padding-block: var(--tap-pad-link);
 }
 
 .contact-link {
-  display: block;
-  width: fit-content;
-  padding-block: var(--tap-pad-link);
-  max-width: 100%;
   overflow-wrap: anywhere;
 }
 
@@ -275,9 +268,10 @@ footer {
     padding-right: 8.5em;
   }
 
+  /* The offset puts the control on the baseline of the project name. */
   .project-disclosure summary {
     position: absolute;
-    top: 0;
+    top: calc(0.125rem - 1px);
     right: 0;
   }
 
