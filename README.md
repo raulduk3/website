@@ -43,7 +43,7 @@ The check runs ESLint, TypeScript, a production build, and browser tests against
 
 The page has no vertical scroll while the previews stay closed. The media queries at the end of `src/app/globals.css` make the spacing smaller on a short screen, then put the content in rows, then make the text smaller. A phone on its side gets two columns.
 
-The smallest text size is 13px. A screen narrower than 540px and shorter than 440px can scroll. A screen shorter than 310px can also scroll. After you add content, run the check. The tests named "fits on one screen" must pass.
+The smallest text size is 13px. A screen narrower than 540px and shorter than 460px can scroll. A screen shorter than 335px can also scroll. After you add content, run the check. The tests named "fits on one screen" must pass.
 
 Vercel uses `npm ci` from `vercel.json` to install the versions in `package-lock.json`.
 

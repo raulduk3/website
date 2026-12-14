@@ -99,6 +99,10 @@ export default function HomePage() {
         <Link href="/Richard_Alvarez_CV.pdf" className="contact-link">
           <Arrow /><span className="link-label">academic CV (PDF)</span>
         </Link>
+        {/* A plain link: the address is a static file, not an application route. */}
+        <a href="/how-i-work-with-ai" className="contact-link">
+          <Arrow /><span className="link-label">how I work with AI agents</span>
+        </a>
       </section>
     </main>
   );

@@ -252,7 +252,7 @@ footer {
 
   /* The text becomes smaller only when the screen is too short or too narrow. */
   html {
-    font-size: clamp(13px, min(100svh / 31, 5vw), 16px);
+    font-size: clamp(13px, min(100svh / 32.6, 5vw), 16px);
   }
 
   body {
@@ -301,14 +301,14 @@ footer {
 /* Give the spare height back to the space between the parts. */
 @media (max-height: 689px) and (min-width: 360px) {
   :root {
-    --extra: clamp(0px, (100svh - 500px) / 8, 16px);
+    --extra: clamp(0px, (100svh - 526px) / 8, 16px);
   }
 }
 
 /* A narrow screen wraps more lines, so its text becomes smaller sooner. */
 @media (max-width: 359px) and (max-height: 779px) {
   html {
-    font-size: clamp(13px, min(100svh / 36, 5vw), 16px);
+    font-size: clamp(13px, min(100svh / 38, 5vw), 16px);
   }
 }
 
@@ -332,7 +332,7 @@ footer {
 
   /* The width limit keeps the same words on each line, so no line wraps. */
   html {
-    font-size: clamp(13px, min(100svh / 21.5, 100vw / 45), 16px);
+    font-size: clamp(13px, min(100svh / 23.2, 100vw / 45), 16px);
   }
 
   main,
