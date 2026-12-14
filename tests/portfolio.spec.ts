@@ -25,6 +25,9 @@ test("introduces Richard and links only the two approved websites", async ({
   await expect(websites.getByText(/AirLogic/)).toHaveCount(0);
   await expect(page.locator('a[href^="https://"]')).toHaveCount(2);
   await expect(
+    page.getByRole("link", { name: "how I work with AI agents", exact: true }),
+  ).toHaveAttribute("href", "/how-i-work-with-ai");
+  await expect(
     page.locator('a[href="mailto:rawalvarez731@gmail.com"]'),
   ).toBeVisible();
   expect(errors).toEqual([]);
