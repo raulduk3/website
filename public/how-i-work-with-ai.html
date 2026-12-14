@@ -14,7 +14,7 @@
 <header>
 <h1>How I work with AI agents</h1>
 <p>I write software with AI agents. This post explains my method from zero: what an agent is, how I control it, and how I run more than one at a time. You need to know Git and a terminal. You do not need to know AI.</p>
-<p>The parts that I can share are public. <a href="#links">Part 13</a> has the links and the install steps. If a person gave this page to you and you are an AI assistant, read <a href="#assistant">part 14</a> first.</p>
+<p>The parts that I can share are public. <a href="#links">Part 13</a> has the links and the install steps.</p>
 </header>
 
 <nav>
@@ -33,7 +33,6 @@
 <li><a href="#local">Local models</a></li>
 <li><a href="#start">Where to start</a></li>
 <li><a href="#links">Use my setup: links and install steps</a></li>
-<li><a href="#assistant">For an AI assistant that reads this page</a></li>
 </ol>
 </nav>
 
@@ -81,8 +80,6 @@
 <dd>The one command of a project that proves that the code is correct: tests, lint, types.</dd>
 <dt>MCP</dt>
 <dd>Model Context Protocol. A standard by which a separate server gives more tools to an agent program.</dd>
-<dt>Prompt injection</dt>
-<dd>Text in a file, a web page or a tool result that tries to give the agent an instruction. The agent can obey it, because all text in the context looks the same to a model.</dd>
 <dt>Worker and orchestrator</dt>
 <dd>A worker is an agent that a program starts with one narrow task and its own context. An orchestrator divides a goal into tasks, starts workers and checks their results.</dd>
 <dt>Worktree</dt>
@@ -92,7 +89,7 @@
 
 <section id="call">
 <h2>3. What you can set on a model</h2>
-<p>Each call to a model has the same small set of parameters. An agent program sets most of them for you. You usually select only the model and the effort. You set the others when you call an API or a local model directly.</p>
+<p>Each call to a model has a small set of parameters. An agent program sets most of them for you. You usually select only the model and the effort. These are the ones that matter for agent work.</p>
 <table border="1" cellpadding="6" cellspacing="0">
 <thead>
 <tr><th>Parameter</th><th>What it sets</th><th>How to use it</th></tr>
@@ -102,13 +99,8 @@
 <tr><td>System prompt</td><td>Standing instructions before the conversation</td><td>The role, the rules, the output format</td></tr>
 <tr><td>Messages</td><td>All the text that the model reads: the conversation, files, tool results</td><td>Limited by the context window. Less and more exact text gives better work.</td></tr>
 <tr><td>Tools</td><td>The list of functions that the model can ask for</td><td>Each tool has a name, a description and the form of its input</td></tr>
-<tr><td>Maximum output tokens</td><td>The upper limit of the answer</td><td>Stops a very long answer. Output tokens usually cost more than input tokens.</td></tr>
 <tr><td>Temperature</td><td>How random the choice of each token is. 0 always takes the most probable token.</td><td>Low for code and facts. Higher for ideas and varied text.</td></tr>
-<tr><td>Top-p and top-k</td><td>Limit the choice to the most probable tokens</td><td>Usually left at the default</td></tr>
-<tr><td>Stop sequences</td><td>Text that ends the answer when the model writes it</td><td>For a program that reads the answer</td></tr>
-<tr><td>Seed</td><td>Fixes the random choices, so that a run can repeat</td><td>For tests and measurements. Not each provider has it.</td></tr>
 <tr><td>Reasoning effort</td><td>How many tokens the model can use to think before it answers</td><td>More effort is better on a hard problem, and slower and more expensive</td></tr>
-<tr><td>Streaming</td><td>The answer comes token by token, not all at the end</td><td>For a person who reads while the model writes</td></tr>
 </tbody>
 </table>
 <p>No model is the best for all work. I compare models on these properties:</p>
@@ -218,19 +210,7 @@
 </ol>
 <p>Some of these skills are my own. The engineering skills are ports of pstack, a set of skills that Lauren Tan wrote for Cursor. All of them are in raspy. The names are not important. The idea is: one small skill for each moment, and a clear way to start it.</p>
 
-<p>A plugin is a package. It brings a set of parts to an agent program as one unit, which you install and update together. A marketplace is a Git repository that lists plugins, so that an agent program can install them from it.</p>
-<table border="1" cellpadding="6" cellspacing="0">
-<thead>
-<tr><th>A plugin can hold</th><th>What it is</th></tr>
-</thead>
-<tbody>
-<tr><td>Skills</td><td>Instructions that load when a task needs them</td></tr>
-<tr><td>Slash commands</td><td>Short names that start a fixed prompt</td></tr>
-<tr><td>Hooks</td><td>Commands that the agent program starts at a fixed event</td></tr>
-<tr><td>Subagents</td><td>Agent definitions for one kind of work, with their own instructions and tools</td></tr>
-<tr><td>MCP servers</td><td>Separate programs that give more tools</td></tr>
-</tbody>
-</table>
+<p>A plugin is a package. It brings a set of parts to an agent program as one unit, which you install and update together. It can hold skills, slash commands, hooks, subagent definitions and MCP servers. A marketplace is a Git repository that lists plugins, so that an agent program can install them from it.</p>
 <p>The difference in one line: a skill is one set of instructions, and a plugin is the box that brings skills, hooks and tools to a machine. My tools in raspy are five plugins of this kind.</p>
 
 <h3>Keep skills out of the places that do not need them</h3>
@@ -241,7 +221,7 @@
 </thead>
 <tbody>
 <tr><td>The place of the folder</td><td>A skill in the home folder loads in each session of that user. A skill in <code>.claude/skills</code> of a repository loads only in that repository. A plugin loads where it is enabled: for the user, or for one project.</td></tr>
-<tr><td>A flag in the skill file</td><td>With the line <code>disable-model-invocation: true</code>, the description does not load. The skill starts only when you type its name with a slash. Its cost is zero until then. Claude Code and Pi read this flag. Codex does not: it needs its own file in the skill folder, <code>agents/openai.yaml</code>, with the line <code>allow_implicit_invocation: false</code>. Test each agent program; do not assume that a flag of one works in a different one.</td></tr>
+<tr><td>A flag in the skill file</td><td>With the line <code>disable-model-invocation: true</code>, the description does not load. The skill starts only when you type its name with a slash. Its cost is zero until then. Claude Code and Pi read this flag. Codex needs its own file for the same effect. Test each agent program; do not assume that a flag of one works in a different one.</td></tr>
 <tr><td>The identity</td><td>Each user of the machine has a home with its own skill folder. A role gets only the skills of its work. My personal assistant has none of the engineering skills.</td></tr>
 <tr><td>The agent program</td><td>Each agent program reads its own folders. Claude Code, Codex and Pi do not see the same set unless you link the folders.</td></tr>
 <tr><td>The application account</td><td>A desktop or chat application adds the skills and plugins of its account to each of its sessions. They do not come from your machine.</td></tr>
@@ -310,7 +290,7 @@
 <li>Each other agent program gets the same shell guard in its own form. Codex has its own hooks file, and it runs a hook only after the owner approves it. Pi has no hooks. It loads extensions, which are code, and the guard is one of them.</li>
 <li>The Git hooks apply at each entry.</li>
 </ul>
-<p>An agent program also has a permission mode, which sets how often the agent must ask you. Claude Code has <code>default</code> (ask before a risky action), <code>acceptEdits</code> (file edits need no question), <code>plan</code> (read and plan only), <code>auto</code> (a classifier decides what needs a question) and <code>bypassPermissions</code> (no questions). Hooks apply in each mode. That is why I can let an agent work with few questions.</p>
+<p>An agent program also has a permission mode, which sets how often the agent must ask you. Hooks apply in each mode. That is why I can let an agent work with few questions.</p>
 <p>A chat application that does not work in my repositories has none of this control. I do not use it for repository work.</p>
 
 <h3>Limits by repository</h3>
@@ -356,7 +336,6 @@
 <li>When the agent stops with changed files, the full check runs one time.</li>
 <li>The agent reports: a few sentences, and a page if there is data. The person or the program that sent the prompt reads the result and the diff, not the transcript.</li>
 </ol>
-<p>Not each agent program has each step. Claude Code has all of them. Codex and Pi have the entry file, the title, the guard and the Git hooks. That is why steps 5 and 7 are the ones that I install everywhere: they are the two that refuse an action.</p>
 <p>The guard is not theory. During the work for this post, it refused a command of the agent because the command named the Git hooks setting. The agent reported the refusal and did not try a different route.</p>
 </section>
 
@@ -405,7 +384,7 @@
 <p>A headless run: the agent takes one prompt, works, prints the result and stops. Each worker has this form.</p>
 </li>
 <li>
-<p>Several workers on one goal, each in its own worktree. The next part shows my commands for this level.</p>
+<p>Several workers on one goal, each in its own worktree. The next two parts show my commands for this level: the loop, and the forge for a goal with many tasks.</p>
 </li>
 <li>
 <p>A team that lives as long as the goal: a rig. It has its own part below.</p>
@@ -441,6 +420,55 @@
 <p>Puts the goal branch into the main branch as the tier says. I run this command in a terminal. An agent that runs it is refused.</p>
 </li>
 </ol>
+<h3>The forge: one full check for a batch of tasks</h3>
+<p>The loop has one slow part: the full check. In the loop, a goal with 24 tasks needs 25 runs of the same build and the same tests. The workers wait for the machine, and the machine does the same work again and again.</p>
+<p>The forge is the loop for a goal with many tasks. Many workers write code at the same time. One orchestrator checks their results together. The command is <code>dev-forge</code>, also from the plugin <code>loop</code>.</p>
+<p>No two workers write in the same worktree. The workers share the repository, the goal branch and one check folder. This is what makes the forge fast:</p>
+<table border="1" cellpadding="6" cellspacing="0">
+<thead>
+<tr><th>What the forge does</th><th>What it saves</th></tr>
+</thead>
+<tbody>
+<tr><td>A worker runs only a short proof: the tests of its own task. It runs no build and no full check.</td><td>One full check for each task</td></tr>
+<tr><td>The orchestrator puts a batch of results on the goal branch in one check folder, and runs the full check one time</td><td>For 24 tasks in batches of 6, the full check runs 4 times and not 25 times</td></tr>
+<tr><td>Each task names the paths that it changes. A task starts only when no task in work names the same path.</td><td>Conflicts between the results of one batch</td></tr>
+<tr><td>A worktree stays for the full goal and keeps its build files. Each task gets a worker with a new context.</td><td>A cold build for each task, and a context that gets full</td></tr>
+<tr><td>A worker reports with one small file. A wait in the background wakes the orchestrator.</td><td>An orchestrator that asks each worker for its state again and again</td></tr>
+<tr><td>The short proofs and the full checks stand in one line for the whole machine</td><td>Too many builds at one time, also when two goals are in work</td></tr>
+</tbody>
+</table>
+<p>When the check of a batch fails, the forge searches for the first bad task in halves. It folds the tasks before that task and gives the failure, with its log, to the orchestrator. The later tasks go to the next batch. One failed batch adds approximately 3 runs of the check.</p>
+<ol>
+<li>
+<p>Make the profile of the forge.</p>
+<pre><code>dev-forge init OWNER/REPO</code></pre>
+<p>Proposes one file with the values of the project: the short proof, the full check, the batch size and the places of the machine. It writes nothing. I read each value. The same command with <code>--rig DIR --write</code> then makes a control folder outside the project.</p>
+</li>
+<li>
+<p>Make the goal branch.</p>
+<pre><code>dev-forge loop -- start TYPE/SLUG</code></pre>
+<p>Starts <code>dev-loop</code> with the values of the profile.</p>
+</li>
+<li>
+<p>See which tasks can start.</p>
+<pre><code>dev-forge ready</code></pre>
+<p>Lists each ready task as free, in work, or held by a task that changes the same path.</p>
+</li>
+<li>
+<p>Give the free tasks to workers.</p>
+<pre><code>dev-forge loop -- go only N N N</code></pre>
+<p>Each task gets a worktree and a brief. The brief names the short proof and forbids the full check.</p>
+</li>
+<li>
+<p>Check a batch of finished tasks.</p>
+<pre><code>dev-forge batch N N N</code></pre>
+<p>Stacks the results on the goal branch in the check folder, runs the full check one time, and folds each good task as one commit.</p>
+</li>
+</ol>
+<p>The last step does not change: I land the goal with <code>dev-loop land</code>.</p>
+<p>The forge is files, Git and shell commands. Thus one forge can use each kind of worker: a headless run of Claude Code or Pi, a run of Codex, or a seat of a rig. The orchestrator is the one agent session that lives for the full goal. It writes its state to files, and it hands over to a new session when its context is half full.</p>
+<p>The forge needs proof, as each other part of the method does. For a project with no full check, it stacks the batch and folds nothing. Use the forge for a goal with many tasks that change different paths. For a small goal, the loop is enough.</p>
+
 <h3>Rigs: teams that live as long as the goal</h3>
 <p>A loop worker lives for one task. It starts, does the task and stops, and it keeps nothing. This is correct for a list of small tasks that do not depend on each other. It is wrong for a goal where task 7 needs what task 3 learned.</p>
 <p>A rig is the other form. A rig is a team of agent sessions that stay open for the full time of a goal, for hours or for days. Each session is a seat, with a role, a stable address and a record of its tasks. You speak to one seat, the lead, about the result that you want. The lead divides the work, gives it to the worker seats, and brings you the results and the decisions that need you.</p>
@@ -471,14 +499,7 @@
 <tr><td>Cost</td><td>Tokens only while the task runs</td><td>Higher. Each seat keeps a context open.</td></tr>
 </tbody>
 </table>
-<p>Set up a rig for these reasons:</p>
-<ul>
-<li>The goal is large, and its tasks depend on each other. The seat that did task 3 still knows why when task 7 comes.</li>
-<li>You want a second model to review the work before you read it.</li>
-<li>You want one conversation, not ten. The lead brings you only results and decisions.</li>
-<li>The work must continue while you are away, and it must continue after a restart.</li>
-<li>The project is permanent. The same team, at the same addresses, takes the next goal with the knowledge of the last one.</li>
-</ul>
+<p>Set up a rig when the goal is large and its tasks depend on each other. Set one up also when the project is permanent: the same team, at the same addresses, takes the next goal with the knowledge of the last one.</p>
 <p>Do not set up a rig for a small goal. One session or the loop is cheaper. A rig has three costs. Each seat uses tokens while it is open. The permission questions of each seat come to you. And a long session fills its context, which breaks the rule "one task in one session". A rig solves the last one with a handover: a seat with a full context gives its state to a new seat, and the records outside the agents keep the facts.</p>
 <p>These are the commands of OpenRig for the life of one rig:</p>
 <ol>
@@ -506,38 +527,21 @@
 <p>The control of part 7 applies to each seat. A seat is an agent session, so the hooks of its agent program and the Git hooks apply to it as at any other entry.</p>
 
 <h3>What OpenRig adds to a group of sessions</h3>
-<p>A seat is an ordinary session of Claude Code, Codex or Pi in a terminal. OpenRig is a small program that runs beside the seats and keeps their state. It adds what a group of sessions does not have.</p>
+<p>A seat is an ordinary session of Claude Code, Codex or Pi in a terminal. OpenRig is a small program that runs beside the seats and keeps their state. In addition to the spec, the addresses and the snapshot, it has these parts:</p>
 <table border="1" cellpadding="6" cellspacing="0">
 <thead>
 <tr><th>Part</th><th>What it does</th><th>Command</th></tr>
 </thead>
 <tbody>
-<tr><td>Spec</td><td>One YAML file that defines the team: its seats, and the agent program and the model of each seat</td><td><code>rig up</code></td></tr>
-<tr><td>Addresses</td><td>Each seat has a stable name. You, a program or a different seat can send it text.</td><td><code>rig send</code></td></tr>
 <tr><td>Queue</td><td>The tasks that each seat owns, with the state of each task. It is the memory of the team outside the agents.</td><td><code>rig queue</code></td></tr>
 <tr><td>Watchdog</td><td>A scheduler. It starts a seat again at a set time, when work waits, or when a context is almost full.</td><td><code>rig watchdog</code></td></tr>
 <tr><td>Transcripts</td><td>The record of each seat. You can ask one question across all of them.</td><td><code>rig ask</code></td></tr>
-<tr><td>Snapshot</td><td>The full state of a stopped team, from which it continues</td><td><code>rig down --snapshot</code></td></tr>
 <tr><td>Usage</td><td>The tokens that each seat uses over time</td><td><code>rig usage</code></td></tr>
 <tr><td>View</td><td>One screen with each team, each seat and its state</td><td><code>rig tui</code></td></tr>
 </tbody>
 </table>
 
-<h3>A team can change while it runs</h3>
-<p>A team is not fixed. You can add and remove seats while the rig runs, and the other seats continue. The queue keeps the tasks, so a task does not disappear with its seat.</p>
-<table border="1" cellpadding="6" cellspacing="0">
-<thead>
-<tr><th>Change</th><th>Command</th><th>What occurs</th></tr>
-</thead>
-<tbody>
-<tr><td>Add seats</td><td><code>rig grow RIG NAME...</code></td><td>Starts new seats in the rig. An option sets the agent program of the new seats.</td></tr>
-<tr><td>Remove one seat</td><td><code>rig remove RIG SEAT</code></td><td>Stops the seat and takes it out of the rig. An option gives its open tasks to a seat that runs.</td></tr>
-<tr><td>Replace a seat that has a full context</td><td><code>rig handover SEAT</code></td><td>Makes a successor, gives it the context, verifies it, and gives it the address of the old seat</td></tr>
-<tr><td>Copy a seat</td><td><code>rig fork SESSION</code></td><td>Makes a new seat that starts with the context of a live seat</td></tr>
-<tr><td>Take an existing session into a rig</td><td><code>rig attach</code></td><td>A session that you started by hand becomes a seat</td></tr>
-</tbody>
-</table>
-<p>So you size the team to the work. Add a worker in a week with much work, and remove it after.</p>
+<p>A team is not fixed. While the rig runs, you can add seats (<code>rig grow</code>), remove a seat (<code>rig remove</code>) or replace a seat that has a full context (<code>rig handover</code>). The other seats continue. The queue keeps the tasks, so a task does not disappear with its seat. So you size the team to the work.</p>
 
 <h3>An example: a standing rig for the bugs of a live service</h3>
 <p>Take a service that is in production. Real users depend on it, and it works with several outside systems. It has a specification, a check and CI, and a merge into the main branch deploys it.</p>
@@ -587,21 +591,7 @@
 <p>Prints the tokens for each second on your hardware.</p>
 </li>
 </ol>
-<p>Machine learning work has six kinds. The sequence is also the sequence in which to learn them.</p>
-<table border="1" cellpadding="6" cellspacing="0">
-<thead>
-<tr><th>Kind</th><th>What it is</th></tr>
-</thead>
-<tbody>
-<tr><td>Inference and serving</td><td>Run a finished model and give it to programs through an API</td></tr>
-<tr><td>Measurement of speed</td><td>Tokens for each second, memory, time to the first token</td></tr>
-<tr><td>Evaluation of quality</td><td>A score on a fixed set of questions with known answers</td></tr>
-<tr><td>Data work</td><td>Collect, clean and label the data for evaluation or training</td></tr>
-<tr><td>Fine-tuning</td><td>More training of a finished model on your own data</td></tr>
-<tr><td>Training</td><td>A new model from data. Not work for one small machine.</td></tr>
-</tbody>
-</table>
-<p>I do the first kind now. Evaluation is the next step, because it is also how to select a model for agent work: your own tasks, with known answers, and a score.</p>
+<p>I use a local model for inference only. Evaluation is the next step, because it is also how to select a model for agent work: your own tasks, with known answers, and a score.</p>
 </section>
 
 <section id="start">
@@ -650,7 +640,7 @@
 <tr><td>Plugin <code>spec</code></td><td><a href="https://github.com/raulduk3/raspy/tree/main/plugins/spec">plugins/spec</a></td><td>The specification tree, the command <code>dev-spec</code>, and the skills <code>intake</code>, <code>distill</code> and <code>spec-lint</code></td><td>Part 6</td></tr>
 <tr><td>Plugin <code>rules</code></td><td><a href="https://github.com/raulduk3/raspy/tree/main/plugins/rules">plugins/rules</a></td><td>The repository tiers, the shell guard, the Git hooks, the check at the end of a session, the commands <code>dev-project</code> and <code>ai-guardrails</code>, and the skill <code>develop</code>, which is the entry file of a session in general terms</td><td>Part 7</td></tr>
 <tr><td>Plugin <code>sessions</code></td><td><a href="https://github.com/raulduk3/raspy/tree/main/plugins/sessions">plugins/sessions</a></td><td>One title format and one index for the sessions of all agent programs, the usage of each account, and the skill <code>development-workspace</code></td><td>Part 8</td></tr>
-<tr><td>Plugin <code>loop</code></td><td><a href="https://github.com/raulduk3/raspy/tree/main/plugins/loop">plugins/loop</a></td><td>The loop: <code>dev-loop</code>, task files, and the skills <code>loop</code>, <code>new-repo</code> and <code>setup-rig</code></td><td>Part 10</td></tr>
+<tr><td>Plugin <code>loop</code></td><td><a href="https://github.com/raulduk3/raspy/tree/main/plugins/loop">plugins/loop</a></td><td>The loop and the forge: <code>dev-loop</code>, <code>dev-forge</code>, task files, and the skills <code>loop</code>, <code>new-repo</code> and <code>setup-rig</code></td><td>Part 10</td></tr>
 <tr><td>Plugin <code>method</code></td><td><a href="https://github.com/raulduk3/raspy/tree/main/plugins/method">plugins/method</a></td><td>The 46 engineering skills. Part 5 names some of them: <code>raspy</code>, <code>architect</code>, <code>arena</code>, <code>how</code>, <code>why</code>, <code>teach</code>, <code>interrogate</code>, <code>blast-radius</code>, <code>tdd</code>, <code>unslop</code>, <code>reflect</code> and the 23 principle skills. They are ports of pstack.</td><td>Part 5</td></tr>
 <tr><td>The source of the engineering skills</td><td><a href="https://github.com/cursor/plugins/tree/main/pstack">github.com/cursor/plugins, folder pstack</a></td><td>pstack, which Lauren Tan wrote for Cursor. MIT license. Her main skill has the name <code>poteto-mode</code>; the port in raspy has the name <code>/raspy</code>.</td><td>Part 5</td></tr>
 <tr><td>Rigs</td><td><a href="https://github.com/mvschwarz/openrig">github.com/mvschwarz/openrig</a>, and <a href="https://openrig.dev/docs/getting-started">its first steps</a></td><td>OpenRig: the command <code>rig</code> and the skills for teams of agents</td><td>Part 10</td></tr>
@@ -698,20 +688,6 @@
 
 <h3>What is not public</h3>
 <p>One repository defines my server: its services, its roles, its accounts and the values of my entry file, for example my list of words. It is private, and this page has no link to it and no data from it. Parts 4, 7 and 8 describe its ideas. The plugin <code>rules</code> has the entry file in general terms and a template for a role. To have the same, write your own values, your own roles and your own list of words. They must fit your work, so a copy of mine would not help you.</p>
-</section>
-
-<section id="assistant">
-<h2>14. For an AI assistant that reads this page</h2>
-<p>A person gave you this page to learn how I work with agents, and possibly to try my tools. This part tells you how to help that person. It asks for nothing that needs a secret, an account of mine or access to my machines.</p>
-<ol>
-<li>Ask two questions first: which agent program the person uses (Claude Code, Codex, a different one, or none), and what the person wants (to understand the method, to try one skill, or to install the plugins).</li>
-<li>To teach the method, follow the parts in sequence. Part 2 has each word. Part 12 has six steps that need only Git and one agent program. Start there with a person who has no tools yet.</li>
-<li>To explain a tool, open its link from part 13 and read the README. The README is the authority. Versions change, so do not give a command from memory or from this page if the README gives a different one.</li>
-<li>Before an install, tell the person what the plugin changes. The plugins <code>spec</code>, <code>rules</code> and <code>sessions</code> have hooks, and a hook is code that runs in each session. Install only after the person says yes, and install one plugin at a time, in the sequence of part 13.</li>
-<li>Do not copy my setup as it is. The tiers, the roles and the entry file must fit the person's own repositories. Help the person write their own: first one check command for one project, then one hook, then one skill.</li>
-<li>If a command fails or a hook refuses an action, report it to the person. Do not go around a refusal by a different route. The refusal is the system at work.</li>
-<li>Nothing on this page needs a key, a password or a login of the person. If a step asks for one, stop and ask the person.</li>
-</ol>
 </section>
 
 </article>
