@@ -182,9 +182,9 @@
 <tbody>
 <tr><td>A session starts</td><td>Finds the purpose and the scope of the session before work starts</td><td>Automatic</td></tr>
 <tr><td>Understand before a change</td><td>Explains how a part works and where new code must go, or why it is built this way</td><td><code>/how X</code>, <code>/why X</code></td></tr>
-<tr><td>Turn an idea into work</td><td>Makes candidate requirements from a transcript, then specification changes and tasks from a goal</td><td>"Distill this", then "spec this out"</td></tr>
+<tr><td>Turn an idea into work</td><td>Makes candidate requirements from a transcript, then specification changes and tasks from a goal</td><td><code>/distill</code>, then "spec this out"</td></tr>
 <tr><td>Design</td><td>Makes the types and the module structure before code, or makes several candidates and takes the best</td><td><code>/architect X</code>, <code>/arena X</code></td></tr>
-<tr><td>Build</td><td>One change in small verified steps, or one goal with a worker for each task</td><td><code>/dev-plat X</code>, or "run the loop"</td></tr>
+<tr><td>Build</td><td>One change in small verified steps, or one goal with a worker for each task</td><td><code>/raspy X</code>, or "run the loop"</td></tr>
 <tr><td>Verify</td><td>Finds what a change can break in a different place. Lets models of different providers attack the change.</td><td><code>/blast-radius</code>, <code>/interrogate</code></td></tr>
 <tr><td>Write</td><td>Applies one standard to documents, and removes text that reads as if a model wrote it</td><td><code>/technical-writing</code>, <code>/unslop</code></td></tr>
 <tr><td>End of a session</td><td>Reads the session and puts its lessons into the skills</td><td><code>/reflect</code></td></tr>
@@ -194,7 +194,7 @@
 <ol>
 <li>
 <p>Give the transcript of the meeting to a session.</p>
-<pre><code>distill this transcript</code></pre>
+<pre><code>/distill</code></pre>
 <p>Writes candidate requirements to one page. I read them and select.</p>
 </li>
 <li>
@@ -216,7 +216,7 @@
 <p>Land the goal. I run this step myself in a terminal. An agent is refused.</p>
 </li>
 </ol>
-<p>Some of these skills are my own, and some come from the work of other people that I installed. The names are not important. The idea is: one small skill for each moment, and a clear way to start it.</p>
+<p>Some of these skills are my own. The engineering skills are ports of pstack, a set of skills that Lauren Tan wrote for Cursor. All of them are in raspy. The names are not important. The idea is: one small skill for each moment, and a clear way to start it.</p>
 
 <p>A plugin is a package. It brings a set of parts to an agent program as one unit, which you install and update together. A marketplace is a Git repository that lists plugins, so that an agent program can install them from it.</p>
 <table border="1" cellpadding="6" cellspacing="0">
@@ -231,7 +231,7 @@
 <tr><td>MCP servers</td><td>Separate programs that give more tools</td></tr>
 </tbody>
 </table>
-<p>The difference in one line: a skill is one set of instructions, and a plugin is the box that brings skills, hooks and tools to a machine. My tools in raspy are four plugins of this kind.</p>
+<p>The difference in one line: a skill is one set of instructions, and a plugin is the box that brings skills, hooks and tools to a machine. My tools in raspy are five plugins of this kind.</p>
 
 <h3>Keep skills out of the places that do not need them</h3>
 <p>Each description that loads is in each model call of that session. With many skills and plugins, the list gets long, the agent program cuts the descriptions, and the agent selects worse. So a skill must load only where it is necessary. Five things decide that:</p>
@@ -247,7 +247,7 @@
 <tr><td>The application account</td><td>A desktop or chat application adds the skills and plugins of its account to each of its sessions. They do not come from your machine.</td></tr>
 </tbody>
 </table>
-<p>My numbers show the effect. I have 64 skills. 48 of them have the flag, because I start them myself. The other 15 load their description, which is approximately 1,500 tokens in each session. One plugin that is enabled for my user adds approximately 2,100 tokens more. That one plugin costs more than all my own skills together, in each session, also in the projects that never use it.</p>
+<p>My numbers show the effect. I have 63 skills. 51 of them have the flag, because I start them myself. The other 12 load their description, which is approximately 1,100 tokens in each session. One plugin that is enabled for my user adds approximately 2,100 tokens more. That one plugin costs more than all my own skills together, in each session, also in the projects that never use it.</p>
 <ol>
 <li>
 <p>Read what a plugin brings and what it costs.</p>
@@ -337,7 +337,7 @@
 <h2>8. One server</h2>
 <p>All the work occurs on one server. It holds each project, each agent and each record. My laptop is only a window: a desktop application, an editor and a terminal, all through SSH. The laptop holds no project.</p>
 <p>I do this for three reasons. A session continues when the laptop sleeps. The rules, the accounts and the records are in one place. And an agent never has access to my personal machine.</p>
-<p>Two repositories define the server. One defines the machine: services, roles and accounts. The other holds the tools that control agents. It is public, has the name raspy, and has four plugins: <code>spec</code> (the specification), <code>rules</code> (the guard, the hooks, the tiers), <code>sessions</code> (titles and one index) and <code>loop</code> (workers on one goal).</p>
+<p>Two repositories define the server. One defines the machine: services, roles and accounts. The other holds the tools that control agents. It is public, has the name raspy, and has five plugins: <code>spec</code> (the specification), <code>rules</code> (the guard, the hooks, the tiers), <code>sessions</code> (titles and one index), <code>loop</code> (workers on one goal) and <code>method</code> (the engineering skills).</p>
 <p>The server runs an installed release of each repository, not the checkout. An agent that edits the checkout thus does not change the rules that control it. A new release is a decision that I make.</p>
 <p>Three more parts make many sessions manageable. Each session gets a title in one format, <code>purpose(area): Description</code>. One index lists the sessions of all agent programs. One command reads how much usage each account has left.</p>
 </section>
@@ -646,12 +646,13 @@
 <tr><th>Part</th><th>Link</th><th>What you get</th><th>Explained in</th></tr>
 </thead>
 <tbody>
-<tr><td>My plugins</td><td><a href="https://github.com/raulduk3/raspy">github.com/raulduk3/raspy</a></td><td>A marketplace with four plugins for Claude Code, Codex and Pi. MIT license.</td><td>Parts 5 to 7 and 10</td></tr>
+<tr><td>My plugins</td><td><a href="https://github.com/raulduk3/raspy">github.com/raulduk3/raspy</a></td><td>A marketplace with five plugins for Claude Code, Codex and Pi. MIT license.</td><td>Parts 5 to 7 and 10</td></tr>
 <tr><td>Plugin <code>spec</code></td><td><a href="https://github.com/raulduk3/raspy/tree/main/plugins/spec">plugins/spec</a></td><td>The specification tree, the command <code>dev-spec</code>, and the skills <code>intake</code>, <code>distill</code> and <code>spec-lint</code></td><td>Part 6</td></tr>
-<tr><td>Plugin <code>rules</code></td><td><a href="https://github.com/raulduk3/raspy/tree/main/plugins/rules">plugins/rules</a></td><td>The repository tiers, the shell guard, the Git hooks, the check at the end of a session, and the commands <code>dev-project</code> and <code>ai-guardrails</code></td><td>Part 7</td></tr>
-<tr><td>Plugin <code>sessions</code></td><td><a href="https://github.com/raulduk3/raspy/tree/main/plugins/sessions">plugins/sessions</a></td><td>One title format and one index for the sessions of all agent programs, and the usage of each account</td><td>Part 8</td></tr>
-<tr><td>Plugin <code>loop</code></td><td><a href="https://github.com/raulduk3/raspy/tree/main/plugins/loop">plugins/loop</a></td><td>The loop: <code>dev-loop</code>, task files, and the skills <code>loop</code> and <code>new-repo</code></td><td>Part 10</td></tr>
-<tr><td>Engineering skills</td><td><a href="https://github.com/cursor/plugins/tree/main/pstack">github.com/cursor/plugins, folder pstack</a></td><td>The skills that I name in part 5: <code>architect</code>, <code>arena</code>, <code>how</code>, <code>why</code>, <code>teach</code>, <code>interrogate</code>, <code>blast-radius</code>, <code>tdd</code>, <code>unslop</code>, <code>reflect</code> and the principle skills. Lauren Tan wrote them for Cursor. MIT license. Her main skill has the name <code>poteto-mode</code>; on my machine it is <code>/dev-plat</code>.</td><td>Part 5</td></tr>
+<tr><td>Plugin <code>rules</code></td><td><a href="https://github.com/raulduk3/raspy/tree/main/plugins/rules">plugins/rules</a></td><td>The repository tiers, the shell guard, the Git hooks, the check at the end of a session, the commands <code>dev-project</code> and <code>ai-guardrails</code>, and the skill <code>develop</code>, which is the entry file of a session in general terms</td><td>Part 7</td></tr>
+<tr><td>Plugin <code>sessions</code></td><td><a href="https://github.com/raulduk3/raspy/tree/main/plugins/sessions">plugins/sessions</a></td><td>One title format and one index for the sessions of all agent programs, the usage of each account, and the skill <code>development-workspace</code></td><td>Part 8</td></tr>
+<tr><td>Plugin <code>loop</code></td><td><a href="https://github.com/raulduk3/raspy/tree/main/plugins/loop">plugins/loop</a></td><td>The loop: <code>dev-loop</code>, task files, and the skills <code>loop</code>, <code>new-repo</code> and <code>setup-rig</code></td><td>Part 10</td></tr>
+<tr><td>Plugin <code>method</code></td><td><a href="https://github.com/raulduk3/raspy/tree/main/plugins/method">plugins/method</a></td><td>The 46 engineering skills. Part 5 names some of them: <code>raspy</code>, <code>architect</code>, <code>arena</code>, <code>how</code>, <code>why</code>, <code>teach</code>, <code>interrogate</code>, <code>blast-radius</code>, <code>tdd</code>, <code>unslop</code>, <code>reflect</code> and the 23 principle skills. They are ports of pstack.</td><td>Part 5</td></tr>
+<tr><td>The source of the engineering skills</td><td><a href="https://github.com/cursor/plugins/tree/main/pstack">github.com/cursor/plugins, folder pstack</a></td><td>pstack, which Lauren Tan wrote for Cursor. MIT license. Her main skill has the name <code>poteto-mode</code>; the port in raspy has the name <code>/raspy</code>.</td><td>Part 5</td></tr>
 <tr><td>Rigs</td><td><a href="https://github.com/mvschwarz/openrig">github.com/mvschwarz/openrig</a>, and <a href="https://openrig.dev/docs/getting-started">its first steps</a></td><td>OpenRig: the command <code>rig</code> and the skills for teams of agents</td><td>Part 10</td></tr>
 <tr><td>Local models</td><td><a href="https://github.com/ggml-org/llama.cpp">github.com/ggml-org/llama.cpp</a></td><td>The program that runs a model on your own machine</td><td>Part 11</td></tr>
 <tr><td>My dotfiles</td><td><a href="https://github.com/raulduk3/raulduk3">github.com/raulduk3/raulduk3</a></td><td>My zsh and Neovim settings</td><td>Not in this post</td></tr>
@@ -660,7 +661,7 @@
 </table>
 
 <h3>Install my plugins in Claude Code</h3>
-<p>Each plugin uses the plugins before it in this sequence: <code>spec</code>, <code>rules</code>, <code>sessions</code>, <code>loop</code>. Install them in this sequence, and stop after the one that you want.</p>
+<p>Each plugin uses the plugins before it in this sequence: <code>spec</code>, <code>rules</code>, <code>sessions</code>, <code>loop</code>. Install them in this sequence, and stop after the one that you want. The plugin <code>method</code> uses the code of no other plugin, so you can install it alone.</p>
 <ol>
 <li>
 <p>Add the marketplace one time.</p>
@@ -668,7 +669,7 @@
 <p>Tells Claude Code where the list of my plugins is. It installs nothing.</p>
 </li>
 <li>
-<p>Install the specification plugin. It has no hook, so it is the safe first step.</p>
+<p>Install the specification plugin. Its one hook refuses a direct edit of a specification file, and only in a project that has this control on. It is the safe first step.</p>
 <pre><code>/plugin install spec@raspy</code></pre>
 <p>Adds the command <code>dev-spec</code> and three skills. Try it: give a goal to a session and say "spec this out".</p>
 </li>
@@ -683,18 +684,20 @@
 <p>Adds the guard, the Git hooks and the command <code>dev-project</code>.</p>
 </li>
 <li>
-<p>Install the other two when you want them.</p>
+<p>Install the other three when you want them.</p>
 <pre><code>/plugin install sessions@raspy
-/plugin install loop@raspy</code></pre>
-<p><code>sessions</code> gives the titles and the index. <code>loop</code> gives <code>dev-loop</code>.</p>
+/plugin install loop@raspy
+/plugin install method@raspy</code></pre>
+<p><code>sessions</code> gives the titles and the index. <code>loop</code> gives <code>dev-loop</code>. <code>method</code> gives the engineering skills, with <code>/raspy</code> as the front door.</p>
 </li>
 </ol>
-<p>Two notes from the README. Claude Code copies an installed plugin into its own cache folder. The plugins find each other through the variable <code>RASPY_HOME</code>, so set it to a clone of the repository when a command of one plugin must use a different plugin. And install the hooks one time only: if your settings file already names the same hooks, do not also enable the hooks of the plugins, or each hook runs two times.</p>
+<p>Two notes from the README. Claude Code copies an installed plugin into its own cache folder. The plugins find each other through the variable <code>RASPY_HOME</code>, so set it to a clone of the repository when a command of one plugin must use a different plugin. And the hooks have one owner on each machine. A settings file that holds the hooks of raspy sets the variable <code>RASPY_HOOKS=settings</code>. Each hook of a plugin then does nothing, so no hook runs two times.</p>
+<p>A skill of an installed plugin has the name of the plugin before its own name, for example <code>/method:raspy</code>. On my server, an installer links each skill into the home folder, so I type <code>/raspy</code>.</p>
 <p>You can also read with no install. Each plugin folder has its commands, its hooks, its skills, its tests and its specification.</p>
 <pre><code>git clone https://github.com/raulduk3/raspy</code></pre>
 
 <h3>What is not public</h3>
-<p>One repository defines my server: its services, its roles, its accounts and the entry file of each session. It is private, and this page has no link to it and no data from it. Parts 4, 7 and 8 describe its ideas. To have the same, write your own short entry file, your own roles and your own list of words. They must fit your work, so a copy of mine would not help you.</p>
+<p>One repository defines my server: its services, its roles, its accounts and the values of my entry file, for example my list of words. It is private, and this page has no link to it and no data from it. Parts 4, 7 and 8 describe its ideas. The plugin <code>rules</code> has the entry file in general terms and a template for a role. To have the same, write your own values, your own roles and your own list of words. They must fit your work, so a copy of mine would not help you.</p>
 </section>
 
 <section id="assistant">
@@ -704,7 +707,7 @@
 <li>Ask two questions first: which agent program the person uses (Claude Code, Codex, a different one, or none), and what the person wants (to understand the method, to try one skill, or to install the plugins).</li>
 <li>To teach the method, follow the parts in sequence. Part 2 has each word. Part 12 has six steps that need only Git and one agent program. Start there with a person who has no tools yet.</li>
 <li>To explain a tool, open its link from part 13 and read the README. The README is the authority. Versions change, so do not give a command from memory or from this page if the README gives a different one.</li>
-<li>Before an install, tell the person what the plugin changes. The plugins <code>rules</code> and <code>sessions</code> have hooks, and a hook is code that runs in each session. Install only after the person says yes, and install one plugin at a time, in the sequence of part 13.</li>
+<li>Before an install, tell the person what the plugin changes. The plugins <code>spec</code>, <code>rules</code> and <code>sessions</code> have hooks, and a hook is code that runs in each session. Install only after the person says yes, and install one plugin at a time, in the sequence of part 13.</li>
 <li>Do not copy my setup as it is. The tiers, the roles and the entry file must fit the person's own repositories. Help the person write their own: first one check command for one project, then one hook, then one skill.</li>
 <li>If a command fails or a hook refuses an action, report it to the person. Do not go around a refusal by a different route. The refusal is the system at work.</li>
 <li>Nothing on this page needs a key, a password or a login of the person. If a step asks for one, stop and ask the person.</li>
