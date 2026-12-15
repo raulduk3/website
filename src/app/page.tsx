@@ -89,10 +89,9 @@ export default function HomePage() {
 
       <section aria-labelledby="contact-links" className="contact">
         <h2 id="contact-links">Links</h2>
-        <Link href={`mailto:${email}`} className="contact-link">
-          <Arrow /><span className="link-label">{email}</span>
-        </Link>
-        <CopyEmailButton email={email} />
+        <CopyEmailButton email={email}>
+          <Arrow />
+        </CopyEmailButton>
         <Link href="/Richard_Alvarez_Resume.pdf" className="contact-link">
           <Arrow /><span className="link-label">resume (PDF)</span>
         </Link>

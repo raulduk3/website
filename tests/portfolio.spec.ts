@@ -1,5 +1,12 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+
+// The email row is a button that copies the address.
+const copyEmailButton = (page: Page) =>
+  page.getByRole("button", {
+    name: "Copy email address rawalvarez731@gmail.com",
+    exact: true,
+  });
 
 test("introduces Richard and links only the two approved websites", async ({
   page,
@@ -27,9 +34,7 @@ test("introduces Richard and links only the two approved websites", async ({
   await expect(
     page.getByRole("link", { name: "how I work with AI agents", exact: true }),
   ).toHaveAttribute("href", "/how-i-work-with-ai");
-  await expect(
-    page.locator('a[href="mailto:rawalvarez731@gmail.com"]'),
-  ).toBeVisible();
+  await expect(copyEmailButton(page)).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -79,8 +84,9 @@ test("the page and native previews work without JavaScript", async ({
       page.locator('a[href="/Richard_Alvarez_CV.pdf"]'),
     ).toBeVisible();
     await expect(
-      page.getByRole("button", { name: "Copy email address", exact: true }),
-    ).toHaveCount(0);
+      page.locator('a[href="mailto:rawalvarez731@gmail.com"]'),
+    ).toBeVisible();
+    await expect(page.getByRole("button")).toHaveCount(0);
   } finally {
     await context.close();
   }
@@ -92,11 +98,9 @@ test("copies the email address and confirms the result", async ({
 }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/");
-  await page
-    .getByRole("button", { name: "Copy email address", exact: true })
-    .click();
+  await copyEmailButton(page).click();
   await expect(
-    page.getByRole("status").filter({ hasText: "Email address copied" }),
+    page.getByRole("status").filter({ hasText: "Copied." }),
   ).toBeVisible();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
     "rawalvarez731@gmail.com",
@@ -117,15 +121,14 @@ test("clipboard refusal preserves a usable email fallback", async ({
     });
   });
   await page.goto("/");
-  await page
-    .getByRole("button", { name: "Copy email address", exact: true })
-    .click();
+  await copyEmailButton(page).click();
   await expect(
     page.getByRole("status").filter({ hasText: /Copy is unavailable/ }),
   ).toBeVisible();
   await expect(
     page.locator('a[href="mailto:rawalvarez731@gmail.com"]'),
-  ).toBeVisible();
+  ).toBeFocused();
+  await expect(copyEmailButton(page)).toHaveCount(0);
 });
 
 test("reduced motion keeps the background static", async ({ page }) => {
@@ -180,9 +183,19 @@ for (const [width, height] of [
     await page.setViewportSize({ width, height });
     await page.goto("/");
     await page.evaluate(() => document.fonts.ready);
-    await expect(
-      page.getByRole("button", { name: "Copy email address", exact: true }),
-    ).toBeVisible();
+    await expect(copyEmailButton(page)).toBeVisible();
+    // Each link in the Links section starts at the left edge, on its own line.
+    const rows = await page
+      .locator(".contact .contact-link")
+      .evaluateAll((links) =>
+        links.map((link) => {
+          const box = link.getBoundingClientRect();
+          return { left: Math.round(box.left), top: Math.round(box.top) };
+        }),
+      );
+    expect(rows).toHaveLength(4);
+    expect(new Set(rows.map((row) => row.left)).size).toBe(1);
+    expect(new Set(rows.map((row) => row.top)).size).toBe(4);
     await expect(page.locator("footer")).toBeInViewport({ ratio: 1 });
     const size = await page.evaluate(() => ({
       contentHeight: document.documentElement.scrollHeight,
