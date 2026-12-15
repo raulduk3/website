@@ -135,8 +135,10 @@ summary:focus-visible {
   transform: none;
 }
 
+/* The column can be narrower than a description that stays on one line. */
 .project-list {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--gap-project);
 }
 
@@ -164,7 +166,7 @@ summary:focus-visible {
 .project-status,
 .project-description,
 .project-disclosure,
-.copy-email {
+.copy-email p {
   color: #626158;
   font-size: 0.875rem;
 }
@@ -183,19 +185,20 @@ summary:focus-visible {
   border: 1px solid #d5d0c4;
 }
 
+/* The copy result goes on the line of the address when it fits there. */
+.copy-email {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.5rem;
+}
+
 .copy-email button {
-  min-height: var(--tap);
-  padding-block: var(--tap-pad-control);
-  color: #292923;
   text-align: left;
 }
 
 .copy-email button:disabled {
   cursor: wait;
-}
-
-.copy-email p:not(:empty) {
-  margin-bottom: 8px;
 }
 
 footer {
@@ -215,7 +218,7 @@ footer {
  * Step 1: less space between the parts.
  * A narrow screen wraps more lines, so each step starts sooner there.
  */
-@media (max-height: 839px), (max-width: 359px) and (max-height: 899px) {
+@media (max-height: 935px), (max-width: 359px) and (max-height: 999px) {
   :root {
     --pad-top: 20px;
     --gap-header: 14px;
@@ -232,8 +235,8 @@ footer {
   }
 }
 
-/* Step 2: put the preview control on the project name line and the links in rows. */
-@media (max-height: 689px), (max-width: 359px) and (max-height: 779px) {
+/* Step 2: put the preview control on the project name line. */
+@media (max-height: 777px), (max-width: 359px) and (max-height: 843px) {
   :root {
     --extra: 0px;
     --pad-top: calc(0.75rem + var(--extra));
@@ -250,9 +253,12 @@ footer {
     --footer-bottom: calc(0.5rem + var(--extra));
   }
 
-  /* The text becomes smaller only when the screen is too short or too narrow. */
+  /*
+   * The text becomes smaller only when the screen is too short or too narrow.
+   * The height of the page is about 176px plus 25.3 times the text size.
+   */
   html {
-    font-size: clamp(13px, min(100svh / 32.6, 5vw), 16px);
+    font-size: clamp(13px, min((100svh - 176px) / 25.3, 5vw), 16px);
   }
 
   body {
@@ -274,41 +280,40 @@ footer {
     top: calc(0.125rem - 1px);
     right: 0;
   }
-
-  .contact {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    column-gap: 1rem;
-  }
-
-  .contact h2 {
-    flex-basis: 100%;
-  }
-
-  .copy-email {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    column-gap: 0.5rem;
-  }
-
-  .copy-email p:not(:empty) {
-    margin-bottom: 0;
-  }
 }
 
 /* Give the spare height back to the space between the parts. */
-@media (max-height: 689px) and (min-width: 360px) {
+@media (max-height: 777px) and (min-width: 360px) {
   :root {
-    --extra: clamp(0px, (100svh - 526px) / 8, 16px);
+    --extra: clamp(0px, (100svh - 582px) / 8, 24px);
   }
 }
 
 /* A narrow screen wraps more lines, so its text becomes smaller sooner. */
-@media (max-width: 359px) and (max-height: 779px) {
+@media (max-width: 359px) and (max-height: 843px) {
+  :root {
+    --extra: clamp(0px, (100svh - 644px) / 8, 24px);
+  }
+
   html {
-    font-size: clamp(13px, min(100svh / 38, 5vw), 16px);
+    font-size: clamp(13px, min((100svh - 222px) / 26.1, 5vw), 16px);
+  }
+}
+
+/*
+ * A screen that is too short for the smallest text: each project description
+ * keeps one line. A screen reader still reads the full description.
+ */
+@media (max-width: 539px) and (max-height: 504px) {
+  :root {
+    --pad-top: 0.5rem;
+    --footer-bottom: 0.25rem;
+  }
+
+  .project-description {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }
 
@@ -330,9 +335,12 @@ footer {
     --footer-bottom: 1.25rem;
   }
 
-  /* The width limit keeps the same words on each line, so no line wraps. */
+  /*
+   * The width limit keeps the same words on each line, so no line wraps.
+   * The height of the page is about 170px plus 16.7 times the text size.
+   */
   html {
-    font-size: clamp(13px, min(100svh / 23.2, 100vw / 45), 16px);
+    font-size: clamp(13px, min((100svh - 170px) / 16.7, 100vw / 45), 16px);
   }
 
   main,
@@ -342,8 +350,8 @@ footer {
 
   main {
     display: grid;
-    grid-template-columns: 5fr 7fr;
-    grid-template-rows: auto 1fr auto;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: auto auto 1fr;
     column-gap: 2rem;
   }
 
@@ -352,8 +360,14 @@ footer {
     grid-column: 1;
   }
 
+  /* The introduction and the websites share the middle row, so the links start below the websites. */
+  .introduction {
+    grid-row: 2 / span 2;
+  }
+
   main > section {
     grid-column: 2;
+    grid-row: 3;
   }
 
   main > section:first-of-type {
@@ -368,5 +382,32 @@ footer {
     width: calc((min(46rem, 100% - 40px) - 2rem) * 5 / 12);
     margin-left: max(20px, calc((100% - 46rem) / 2));
     margin-right: auto;
+  }
+}
+
+/*
+ * Step 4: a phone on its side is too short for the smallest text. Each project
+ * description keeps one line and the parts move closer. This gives the height
+ * back to the text size.
+ */
+@media (max-height: 387px) and (min-width: 540px) {
+  :root {
+    --pad-top: 0.75rem;
+    --gap-section: 0.625rem;
+    --pad-section: 0.5rem;
+    --gap-heading: 0.25rem;
+    --gap-project: 0.375rem;
+    --footer-bottom: 0.75rem;
+  }
+
+  /* The height of the page is about 172px plus 10.6 times the text size. */
+  html {
+    font-size: clamp(13px, min((100svh - 172px) / 10.6, 100vw / 45), 16px);
+  }
+
+  .project-description {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }
