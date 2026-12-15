@@ -40,6 +40,28 @@ test("introduces Richard and links only the three approved websites", async ({
   expect(errors).toEqual([]);
 });
 
+test("the page makes no failed request and does not prefetch the documents", async ({
+  page,
+}) => {
+  const failed: string[] = [];
+  const documents: string[] = [];
+  page.on("request", (request) => {
+    const path = new URL(request.url()).pathname;
+    if (path.endsWith(".pdf")) documents.push(path);
+  });
+  page.on("response", (response) => {
+    const path = new URL(response.url()).pathname;
+    // Vercel serves the analytics script. A local server does not have it.
+    if (response.status() >= 400 && !path.startsWith("/_vercel/")) {
+      failed.push(`${response.status()} ${path}`);
+    }
+  });
+  await page.goto("/", { waitUntil: "networkidle" });
+  // On Vercel, a route prefetch of a PDF file returns 404.
+  expect(documents).toEqual([]);
+  expect(failed).toEqual([]);
+});
+
 test("project previews open and close with the keyboard", async ({ page }) => {
   await page.goto("/");
   const project = page.getByRole("article", { name: "Jonah White" });

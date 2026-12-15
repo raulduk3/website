@@ -1,5 +1,4 @@
 import Image from "next/image";
-import Link from "next/link";
 import CopyEmailButton from "../components/CopyEmailButton";
 
 type Project = Readonly<{
@@ -100,13 +99,13 @@ export default function HomePage() {
         <CopyEmailButton email={email}>
           <Arrow />
         </CopyEmailButton>
-        <Link href="/Richard_Alvarez_Resume.pdf" className="contact-link">
+        {/* Plain links: each address is a static file, not an application route. */}
+        <a href="/Richard_Alvarez_Resume.pdf" className="contact-link">
           <Arrow /><span className="link-label">resume (PDF)</span>
-        </Link>
-        <Link href="/Richard_Alvarez_CV.pdf" className="contact-link">
+        </a>
+        <a href="/Richard_Alvarez_CV.pdf" className="contact-link">
           <Arrow /><span className="link-label">academic CV (PDF)</span>
-        </Link>
-        {/* A plain link: the address is a static file, not an application route. */}
+        </a>
         <a href="/how-i-work-with-ai" className="contact-link">
           <Arrow /><span className="link-label">how I work with AI agents</span>
         </a>
