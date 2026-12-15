@@ -8,7 +8,7 @@ const copyEmailButton = (page: Page) =>
     exact: true,
   });
 
-test("introduces Richard and links only the two approved websites", async ({
+test("introduces Richard and links only the three approved websites", async ({
   page,
 }) => {
   const errors: string[] = [];
@@ -22,15 +22,17 @@ test("introduces Richard and links only the two approved websites", async ({
     page.getByText("Web Developer & AI Engineer", { exact: true }),
   ).toBeVisible();
   const websites = page.getByRole("region", { name: "Selected websites" });
-  await expect(websites.getByRole("article")).toHaveCount(2);
+  await expect(websites.getByRole("article")).toHaveCount(3);
   await expect(
     websites.getByRole("link", { name: /Jonah White/ }),
   ).toHaveAttribute("href", "https://www.jonahwhitepxp.com/");
   await expect(
     websites.getByRole("link", { name: /Joaquín Morales/ }),
   ).toHaveAttribute("href", "https://www.joaquinmoralesdp.com/");
-  await expect(websites.getByText(/AirLogic/)).toHaveCount(0);
-  await expect(page.locator('a[href^="https://"]')).toHaveCount(2);
+  await expect(
+    websites.getByRole("link", { name: /AirLogic/ }),
+  ).toHaveAttribute("href", "https://airlogicchi.com/");
+  await expect(page.locator('a[href^="https://"]')).toHaveCount(3);
   await expect(
     page.getByRole("link", { name: "how I work with AI agents", exact: true }),
   ).toHaveAttribute("href", "/how-i-work-with-ai");
@@ -73,7 +75,7 @@ test("the page and native previews work without JavaScript", async ({
       page.getByRole("heading", { name: "Richard Álvarez", exact: true }),
     ).toBeVisible();
     const projects = page.getByRole("region", { name: "Selected websites" });
-    await expect(projects.getByRole("link")).toHaveCount(2);
+    await expect(projects.getByRole("link")).toHaveCount(3);
     const project = page.getByRole("article", { name: "Joaquín Morales" });
     await project.getByText("Preview website", { exact: true }).click();
     await expect(project.getByRole("img")).toBeVisible();
