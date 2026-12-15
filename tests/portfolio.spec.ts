@@ -31,8 +31,17 @@ test("introduces Richard and links only the three approved websites", async ({
   ).toHaveAttribute("href", "https://www.joaquinmoralesdp.com/");
   await expect(
     websites.getByRole("link", { name: /AirLogic/ }),
-  ).toHaveAttribute("href", "https://airlogicchi.com/");
+  ).toHaveAttribute("href", "https://airlogicchi.com/for-hvac-companies");
   await expect(page.locator('a[href^="https://"]')).toHaveCount(3);
+  // The AirLogic line starts with the link to the offer on this site.
+  await expect(
+    websites.getByRole("article", { name: "AirLogic" }).locator("p"),
+  ).toHaveText(
+    "For HVAC companies: demo website with a request form, prices, an AI chat and a 3D house.",
+  );
+  await expect(
+    websites.getByRole("link", { name: "For HVAC companies", exact: true }),
+  ).toHaveAttribute("href", "/for-hvac-companies");
   await expect(
     page.getByRole("link", { name: "how I work with AI agents", exact: true }),
   ).toHaveAttribute("href", "/how-i-work-with-ai");
@@ -97,7 +106,7 @@ test("the page and native previews work without JavaScript", async ({
       page.getByRole("heading", { name: "Richard Álvarez", exact: true }),
     ).toBeVisible();
     const projects = page.getByRole("region", { name: "Selected websites" });
-    await expect(projects.getByRole("link")).toHaveCount(3);
+    await expect(projects.getByRole("link")).toHaveCount(4);
     const project = page.getByRole("article", { name: "Joaquín Morales" });
     await project.getByText("Preview website", { exact: true }).click();
     await expect(project.getByRole("img")).toBeVisible();
@@ -279,3 +288,112 @@ test("serves the page about work with AI agents", async ({ page, request }) => {
     "https://richardalvarez.info/how-i-work-with-ai",
   );
 });
+
+test("serves the offer for HVAC companies with the words of the demo", async ({
+  page,
+  request,
+}) => {
+  const response = await request.get("/for-hvac-companies");
+  expect(response.status()).toBe(200);
+
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.goto("/for-hvac-companies");
+  await expect(page).toHaveTitle(
+    "Websites for HVAC companies | Richard Álvarez",
+  );
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Websites for HVAC companies" }),
+  ).toBeVisible();
+  expect(
+    await page
+      .locator('link[rel="canonical"]')
+      .evaluate((element: HTMLLinkElement) => element.href),
+  ).toBe("https://richardalvarez.info/for-hvac-companies");
+
+  // The four items of the demo page https://airlogicchi.com/for-hvac-companies.
+  const build = page.getByRole("region", {
+    name: "What I build for your company",
+  });
+  for (const item of [
+    "A front end made for your brand.",
+    "Connected to the software you already use.",
+    "An AI chat that knows your company.",
+    "The parts you need and no more.",
+  ]) {
+    await expect(build.getByText(item, { exact: true })).toBeVisible();
+  }
+
+  await expect(
+    page.getByRole("link", { name: "Open the demo", exact: true }),
+  ).toHaveAttribute("href", "https://airlogicchi.com/");
+  await expect(
+    page.getByRole("link", { name: "Read what the demo shows", exact: true }),
+  ).toHaveAttribute("href", "https://airlogicchi.com/for-hvac-companies");
+  // The address and the subject are those of the demo.
+  await expect(
+    page
+      .getByRole("region", { name: "Talk to me" })
+      .getByRole("link", { name: "me@richardalvarez.info", exact: true }),
+  ).toHaveAttribute(
+    "href",
+    "mailto:me@richardalvarez.info?subject=A%20website%20for%20my%20HVAC%20company",
+  );
+  await expect(
+    page.getByRole("navigation", { name: "Portfolio" }).getByRole("link"),
+  ).toHaveAttribute("href", "/");
+
+  // Richard did not decide a price. The page shows no price and no placeholder.
+  const text = await page.locator("main").innerText();
+  expect(text).not.toMatch(/[$€]|\bUSD\b|TODO|TBD|\[|\]/);
+  expect(errors).toEqual([]);
+
+  const sitemap = await request.get("/sitemap.xml");
+  expect(await sitemap.text()).toContain(
+    "https://richardalvarez.info/for-hvac-companies",
+  );
+});
+
+// The home page changes its text size and its columns with the screen height. The offer page does not.
+for (const [width, height] of [
+  [320, 568],
+  [844, 340],
+  [1440, 900],
+]) {
+  test(`the offer page is one readable column at ${width}x${height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/for-hvac-companies");
+    await page.evaluate(() => document.fonts.ready);
+    const layout = await page.evaluate(() => {
+      const main = document.querySelector("main")!.getBoundingClientRect();
+      const footer = document.querySelector("footer")!.getBoundingClientRect();
+      const heading = document.querySelector("h1")!.getBoundingClientRect();
+      const lead = document.querySelector(".offer-lead")!.getBoundingClientRect();
+      return {
+        contentWidth: document.documentElement.scrollWidth,
+        viewportWidth: window.innerWidth,
+        textSize: getComputedStyle(document.documentElement).fontSize,
+        footerBelowMain: footer.top >= main.bottom,
+        footerCentered:
+          Math.abs(footer.left + footer.right - window.innerWidth) <= 1,
+        leadFillsColumn: Math.abs(lead.width - main.width) <= 1,
+        leadBelowHeading: lead.top >= heading.bottom,
+      };
+    });
+    expect(layout).toEqual({
+      contentWidth: layout.viewportWidth,
+      viewportWidth: width,
+      textSize: "16px",
+      footerBelowMain: true,
+      footerCentered: true,
+      leadFillsColumn: true,
+      leadBelowHeading: true,
+    });
+    const accessibility = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+      .analyze();
+    expect(accessibility.violations).toEqual([]);
+  });
+}

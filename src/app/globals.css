@@ -171,6 +171,12 @@ summary:focus-visible {
   font-size: 0.875rem;
 }
 
+/* A link in a line of text has an underline, so that color is not its only sign. */
+.project-description a {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
 .project-disclosure summary {
   width: fit-content;
   min-height: var(--tap);
