@@ -1,4 +1,6 @@
 import Image from "next/image";
+import Link from "next/link";
+import Arrow from "../components/Arrow";
 import CopyEmailButton from "../components/CopyEmailButton";
 
 type Project = Readonly<{
@@ -6,6 +8,8 @@ type Project = Readonly<{
   name: string;
   href: `https://${string}`;
   description: string;
+  // A link at the start of the description. It stays in view when a short screen cuts the description to one line.
+  lead?: Readonly<{ label: string; href: `/${string}` }>;
   preview: `/projects/${string}.jpg`;
   status: "live" | "coming-soon";
 }>;
@@ -30,23 +34,16 @@ const projects: readonly Project[] = [
   {
     id: "airlogic",
     name: "AirLogic",
-    href: "https://airlogicchi.com/",
-    description: "Demo website and application for a service company: an HVAC marketplace with an AI chat.",
+    href: "https://airlogicchi.com/for-hvac-companies",
+    // The page has no spare line. The link and the description have 88 characters together. Do not make them longer.
+    lead: { label: "For HVAC companies", href: "/for-hvac-companies" },
+    description: "demo website with a request form, prices, an AI chat and a 3D house.",
     preview: "/projects/airlogic.jpg",
     status: "live",
   },
 ];
 
 const email = "rawalvarez731@gmail.com";
-
-// The Avenir files have no arrow glyph. A drawn arrow has the same position and weight on each device.
-function Arrow() {
-  return (
-    <svg className="arrow" viewBox="0 0 20 12" aria-hidden="true" focusable="false">
-      <path d="M1 6H18M12.5 1.2 18 6l-5.5 4.8" fill="none" stroke="currentColor" strokeWidth="1.5" />
-    </svg>
-  );
-}
 
 export default function HomePage() {
   return (
@@ -77,7 +74,15 @@ export default function HomePage() {
                 </h3>
                 {project.status === "coming-soon" && <span className="project-status">Coming soon</span>}
               </div>
-              <p className="project-description">{project.description}</p>
+              <p className="project-description">
+                {project.lead && (
+                  <>
+                    <Link href={project.lead.href}>{project.lead.label}</Link>
+                    {": "}
+                  </>
+                )}
+                {project.description}
+              </p>
               <details className="project-disclosure">
                 <summary>Preview website</summary>
                 <Image

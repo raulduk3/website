@@ -1,0 +1,47 @@
+/*
+ * The offer page is an article that can scroll. The home page fits on one screen:
+ * its rules in globals.css change the text size, the spacing and the columns with
+ * the height of the screen. The selectors here are more specific than those rules,
+ * so this page keeps one text size and one column on each screen.
+ */
+html:has(main.offer) {
+  --pad-top: 32px;
+  --gap-heading: 12px;
+  --tap: 32px;
+  --tap-pad-link: 4px;
+  --footer-top: 24px;
+  --footer-bottom: 32px;
+  font-size: 16px;
+}
+
+main.offer,
+main.offer + footer {
+  display: block;
+  width: min(34rem, calc(100% - 40px));
+  margin-inline: auto;
+}
+
+main.offer h1 {
+  margin-bottom: 16px;
+}
+
+main.offer section,
+main.offer .offer-back {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid #d5d0c4;
+}
+
+main.offer .offer-links {
+  margin-top: 12px;
+}
+
+main.offer dl > div + div,
+main.offer section p + p,
+main.offer section .offer-links + p {
+  margin-top: 12px;
+}
+
+main.offer dt {
+  font-weight: 700;
+}
