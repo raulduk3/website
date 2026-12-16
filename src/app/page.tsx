@@ -2,7 +2,6 @@ import Image from "next/image";
 import Link from "next/link";
 import Arrow from "../components/Arrow";
 import CopyEmailButton from "../components/CopyEmailButton";
-import { phone } from "../components/phone";
 
 type Project = Readonly<{
   id: string;
@@ -105,19 +104,13 @@ export default function HomePage() {
         <CopyEmailButton email={email}>
           <Arrow />
         </CopyEmailButton>
-        <a href={phone.href} className="contact-link">
-          <Arrow /><span className="link-label">{phone.display}</span>
+        {/* Plain links: each address is a static file, not an application route. */}
+        <a href="/Richard_Alvarez_Resume.pdf" className="contact-link">
+          <Arrow /><span className="link-label">resume (PDF)</span>
         </a>
-        {/* Plain links: each address is a static file, not an application route.
-            The two files share one row, so that the page still fits on one screen. */}
-        <div className="contact-row">
-          <a href="/Richard_Alvarez_Resume.pdf" className="contact-link">
-            <Arrow /><span className="link-label">resume (PDF)</span>
-          </a>
-          <a href="/Richard_Alvarez_CV.pdf" className="contact-link">
-            <Arrow /><span className="link-label">academic CV (PDF)</span>
-          </a>
-        </div>
+        <a href="/Richard_Alvarez_CV.pdf" className="contact-link">
+          <Arrow /><span className="link-label">academic CV (PDF)</span>
+        </a>
         <a href="/how-i-work-with-ai" className="contact-link">
           <Arrow /><span className="link-label">how I work with AI agents</span>
         </a>

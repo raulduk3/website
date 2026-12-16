@@ -163,12 +163,6 @@ summary:focus-visible {
   overflow-wrap: anywhere;
 }
 
-/* Two links on one row. The row does not wrap, so the page keeps its height. */
-.contact-row {
-  display: flex;
-  column-gap: 1.25rem;
-}
-
 .project-status,
 .project-description,
 .project-disclosure,
