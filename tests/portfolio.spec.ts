@@ -340,6 +340,11 @@ test("serves the offer for HVAC companies with the words of the demo", async ({
     "mailto:me@richardalvarez.info?subject=A%20website%20for%20my%20HVAC%20company",
   );
   await expect(
+    page
+      .getByRole("region", { name: "Talk to me" })
+      .getByRole("link", { name: "(773) 469-9726", exact: true }),
+  ).toHaveAttribute("href", "tel:+17734699726");
+  await expect(
     page.getByRole("navigation", { name: "Portfolio" }).getByRole("link"),
   ).toHaveAttribute("href", "/");
 
