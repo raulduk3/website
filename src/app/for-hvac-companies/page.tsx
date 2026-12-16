@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Arrow from "../../components/Arrow";
+import { phone } from "../../components/phone";
 import { contact, contactMail, offer, price } from "./words";
 import "./offer.css";
 
@@ -53,6 +54,9 @@ export default function ForHvacCompaniesPage() {
         <div className="offer-links">
           <a href={contactMail} className="contact-link">
             <Arrow /><span className="link-label">{contact.email}</span>
+          </a>
+          <a href={phone.href} className="contact-link">
+            <Arrow /><span className="link-label">{phone.display}</span>
           </a>
         </div>
         <p>{offer.talk.other}</p>

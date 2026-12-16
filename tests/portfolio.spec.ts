@@ -217,7 +217,7 @@ for (const [width, height] of [
     await page.goto("/");
     await page.evaluate(() => document.fonts.ready);
     await expect(copyEmailButton(page)).toBeVisible();
-    // Each link in the Links section starts at the left edge, on its own line.
+    // Each row in the Links section starts at the left edge. The two PDF links share one row.
     const rows = await page
       .locator(".contact .contact-link")
       .evaluateAll((links) =>
@@ -226,9 +226,16 @@ for (const [width, height] of [
           return { left: Math.round(box.left), top: Math.round(box.top) };
         }),
       );
-    expect(rows).toHaveLength(4);
-    expect(new Set(rows.map((row) => row.left)).size).toBe(1);
-    expect(new Set(rows.map((row) => row.top)).size).toBe(4);
+    await expect(
+      page.locator(".contact").getByRole("link", { name: "(773) 469-9726", exact: true }),
+    ).toHaveAttribute("href", "tel:+17734699726");
+    expect(rows).toHaveLength(5);
+    const rowStarts = new Map<number, number>();
+    for (const row of rows) {
+      rowStarts.set(row.top, Math.min(rowStarts.get(row.top) ?? row.left, row.left));
+    }
+    expect(rowStarts.size).toBe(4);
+    expect(new Set(rowStarts.values()).size).toBe(1);
     await expect(page.locator("footer")).toBeInViewport({ ratio: 1 });
     const size = await page.evaluate(() => ({
       contentHeight: document.documentElement.scrollHeight,
@@ -339,6 +346,11 @@ test("serves the offer for HVAC companies with the words of the demo", async ({
     "href",
     "mailto:me@richardalvarez.info?subject=A%20website%20for%20my%20HVAC%20company",
   );
+  await expect(
+    page
+      .getByRole("region", { name: "Talk to me" })
+      .getByRole("link", { name: "(773) 469-9726", exact: true }),
+  ).toHaveAttribute("href", "tel:+17734699726");
   await expect(
     page.getByRole("navigation", { name: "Portfolio" }).getByRole("link"),
   ).toHaveAttribute("href", "/");
