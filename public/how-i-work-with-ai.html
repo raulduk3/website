@@ -227,7 +227,7 @@
 <tr><td>The application account</td><td>A desktop or chat application adds the skills and plugins of its account to each of its sessions. They do not come from your machine.</td></tr>
 </tbody>
 </table>
-<p>My numbers show the effect. I have 63 skills. 51 of them have the flag, because I start them myself. The other 12 load their description, which is approximately 1,100 tokens in each session. One plugin that is enabled for my user adds approximately 2,100 tokens more. That one plugin costs more than all my own skills together, in each session, also in the projects that never use it.</p>
+<p>My numbers show the effect. I have 64 skills. 52 of them have the flag, because I start them myself. The other 12 load their description, which is approximately 1,100 tokens in each session. One plugin that is enabled for my user adds approximately 2,100 tokens more. That one plugin costs more than all my own skills together, in each session, also in the projects that never use it.</p>
 <ol>
 <li>
 <p>Read what a plugin brings and what it costs.</p>
@@ -274,7 +274,7 @@
 <tbody>
 <tr><td><code>SessionStart</code></td><td>A session starts or continues</td><td>The project brief. A session title in one format.</td></tr>
 <tr><td><code>UserPromptSubmit</code></td><td>I send a prompt</td><td>The session length limit</td></tr>
-<tr><td><code>PreToolUse</code></td><td>Before a tool call. The hook can refuse the call.</td><td>The shell guard, which reads each command. The specification guard, which reads each file edit.</td></tr>
+<tr><td><code>PreToolUse</code></td><td>Before a tool call. The hook can refuse the call.</td><td>The shell guard, which reads each command. The specification guard, which reads each file edit. The file guard, which refuses a change of a secret file.</td></tr>
 <tr><td><code>PostToolUse</code></td><td>After a tool call</td><td>The formatter, on each edited file</td></tr>
 <tr><td><code>Stop</code></td><td>The agent ends its turn. The hook can send it back to work.</td><td>The full check, one time on a changed tree</td></tr>
 <tr><td><code>Notification</code></td><td>The agent waits for me</td><td>A push to my phone</td></tr>
@@ -396,33 +396,33 @@
 <ol>
 <li>
 <p>Make the goal branch.</p>
-<pre><code>dev-loop start OWNER/REPO TYPE/SLUG</code></pre>
+<pre><code>raspy-loop start OWNER/REPO TYPE/SLUG</code></pre>
 <p>Makes one branch for the goal, for example <code>feat/login</code>. All the work of the goal goes to this branch.</p>
 </li>
 <li>
 <p>Give each ready task a worker.</p>
-<pre><code>dev-loop go OWNER/REPO</code></pre>
+<pre><code>raspy-loop go OWNER/REPO</code></pre>
 <p>Starts one headless agent for each ready task, each in its own worktree. A setting of the project limits the number. Most of my projects have two.</p>
 </li>
 <li>
 <p>Read the state.</p>
-<pre><code>dev-loop status OWNER/REPO</code></pre>
+<pre><code>raspy-loop status OWNER/REPO</code></pre>
 <p>Prints each task and the state of its worker.</p>
 </li>
 <li>
 <p>Add a finished task to the goal branch.</p>
-<pre><code>dev-loop fold OWNER/REPO N</code></pre>
+<pre><code>raspy-loop fold OWNER/REPO N</code></pre>
 <p>Adds the work of task N as one squash commit. The many small commits of the worker become one.</p>
 </li>
 <li>
 <p>Land the goal.</p>
-<pre><code>dev-loop land OWNER/REPO</code></pre>
+<pre><code>raspy-loop land OWNER/REPO</code></pre>
 <p>Puts the goal branch into the main branch as the tier says. I run this command in a terminal. An agent that runs it is refused.</p>
 </li>
 </ol>
 <h3>The forge: one full check for a batch of tasks</h3>
 <p>The loop has one slow part: the full check. In the loop, a goal with 24 tasks needs 25 runs of the same build and the same tests. The workers wait for the machine, and the machine does the same work again and again.</p>
-<p>The forge is the loop for a goal with many tasks. Many workers write code at the same time. One orchestrator checks their results together. The command is <code>dev-forge</code>, also from the plugin <code>loop</code>.</p>
+<p>The forge is the loop for a goal with many tasks. Many workers write code at the same time. One orchestrator checks their results together. The command is <code>raspy-forge</code>, also from the plugin <code>loop</code>.</p>
 <p>No two workers write in the same worktree. The workers share the repository, the goal branch and one check folder. This is what makes the forge fast:</p>
 <table border="1" cellpadding="6" cellspacing="0">
 <thead>
@@ -441,31 +441,31 @@
 <ol>
 <li>
 <p>Make the profile of the forge.</p>
-<pre><code>dev-forge init OWNER/REPO</code></pre>
+<pre><code>raspy-forge init OWNER/REPO</code></pre>
 <p>Proposes one file with the values of the project: the short proof, the full check, the batch size and the places of the machine. It writes nothing. I read each value. The same command with <code>--rig DIR --write</code> then makes a control folder outside the project.</p>
 </li>
 <li>
 <p>Make the goal branch.</p>
-<pre><code>dev-forge loop -- start TYPE/SLUG</code></pre>
-<p>Starts <code>dev-loop</code> with the values of the profile.</p>
+<pre><code>raspy-forge loop -- start TYPE/SLUG</code></pre>
+<p>Starts <code>raspy-loop</code> with the values of the profile.</p>
 </li>
 <li>
 <p>See which tasks can start.</p>
-<pre><code>dev-forge ready</code></pre>
+<pre><code>raspy-forge ready</code></pre>
 <p>Lists each ready task as free, in work, or held by a task that changes the same path.</p>
 </li>
 <li>
 <p>Give the free tasks to workers.</p>
-<pre><code>dev-forge loop -- go only N N N</code></pre>
+<pre><code>raspy-forge loop -- go only N N N</code></pre>
 <p>Each task gets a worktree and a brief. The brief names the short proof and forbids the full check.</p>
 </li>
 <li>
 <p>Check a batch of finished tasks.</p>
-<pre><code>dev-forge batch N N N</code></pre>
+<pre><code>raspy-forge batch N N N</code></pre>
 <p>Stacks the results on the goal branch in the check folder, runs the full check one time, and folds each good task as one commit.</p>
 </li>
 </ol>
-<p>The last step does not change: I land the goal with <code>dev-loop land</code>.</p>
+<p>The last step does not change: I land the goal with <code>raspy-loop land</code>.</p>
 <p>The forge is files, Git and shell commands. Thus one forge can use each kind of worker: a headless run of Claude Code or Pi, a run of Codex, or a seat of a rig. The orchestrator is the one agent session that lives for the full goal. It writes its state to files, and it hands over to a new session when its context is half full.</p>
 <p>The forge needs proof, as each other part of the method does. For a project with no full check, it stacks the batch and folds nothing. Use the forge for a goal with many tasks that change different paths. For a small goal, the loop is enough.</p>
 
@@ -637,10 +637,10 @@
 </thead>
 <tbody>
 <tr><td>My plugins</td><td><a href="https://github.com/raulduk3/raspy">github.com/raulduk3/raspy</a></td><td>A marketplace with five plugins for Claude Code, Codex and Pi. MIT license.</td><td>Parts 5 to 7 and 10</td></tr>
-<tr><td>Plugin <code>spec</code></td><td><a href="https://github.com/raulduk3/raspy/tree/main/plugins/spec">plugins/spec</a></td><td>The specification tree, the command <code>dev-spec</code>, and the skills <code>intake</code>, <code>distill</code> and <code>spec-lint</code></td><td>Part 6</td></tr>
-<tr><td>Plugin <code>rules</code></td><td><a href="https://github.com/raulduk3/raspy/tree/main/plugins/rules">plugins/rules</a></td><td>The repository tiers, the shell guard, the Git hooks, the check at the end of a session, the commands <code>dev-project</code> and <code>ai-guardrails</code>, and the skill <code>develop</code>, which is the entry file of a session in general terms</td><td>Part 7</td></tr>
+<tr><td>Plugin <code>spec</code></td><td><a href="https://github.com/raulduk3/raspy/tree/main/plugins/spec">plugins/spec</a></td><td>The specification tree, the command <code>raspy-spec</code>, and the skills <code>intake</code>, <code>distill</code> and <code>spec-lint</code></td><td>Part 6</td></tr>
+<tr><td>Plugin <code>rules</code></td><td><a href="https://github.com/raulduk3/raspy/tree/main/plugins/rules">plugins/rules</a></td><td>The repository tiers, the shell guard, the Git hooks, the check at the end of a session, the commands <code>raspy-project</code> and <code>ai-guardrails</code>, and the skill <code>develop</code>, which is the entry file of a session in general terms</td><td>Part 7</td></tr>
 <tr><td>Plugin <code>sessions</code></td><td><a href="https://github.com/raulduk3/raspy/tree/main/plugins/sessions">plugins/sessions</a></td><td>One title format and one index for the sessions of all agent programs, the usage of each account, and the skill <code>development-workspace</code></td><td>Part 8</td></tr>
-<tr><td>Plugin <code>loop</code></td><td><a href="https://github.com/raulduk3/raspy/tree/main/plugins/loop">plugins/loop</a></td><td>The loop and the forge: <code>dev-loop</code>, <code>dev-forge</code>, task files, and the skills <code>loop</code>, <code>new-repo</code> and <code>setup-rig</code></td><td>Part 10</td></tr>
+<tr><td>Plugin <code>loop</code></td><td><a href="https://github.com/raulduk3/raspy/tree/main/plugins/loop">plugins/loop</a></td><td>The loop and the forge: <code>raspy-loop</code>, <code>raspy-forge</code>, task files, and the skills <code>loop</code>, <code>new-repo</code>, <code>adopt-repo</code> and <code>setup-rig</code></td><td>Part 10</td></tr>
 <tr><td>Plugin <code>method</code></td><td><a href="https://github.com/raulduk3/raspy/tree/main/plugins/method">plugins/method</a></td><td>The 46 engineering skills. Part 5 names some of them: <code>raspy</code>, <code>architect</code>, <code>arena</code>, <code>how</code>, <code>why</code>, <code>teach</code>, <code>interrogate</code>, <code>blast-radius</code>, <code>tdd</code>, <code>unslop</code>, <code>reflect</code> and the 23 principle skills. They are ports of pstack.</td><td>Part 5</td></tr>
 <tr><td>The source of the engineering skills</td><td><a href="https://github.com/cursor/plugins/tree/main/pstack">github.com/cursor/plugins, folder pstack</a></td><td>pstack, which Lauren Tan wrote for Cursor. MIT license. Her main skill has the name <code>poteto-mode</code>; the port in raspy has the name <code>/raspy</code>.</td><td>Part 5</td></tr>
 <tr><td>Rigs</td><td><a href="https://github.com/mvschwarz/openrig">github.com/mvschwarz/openrig</a>, and <a href="https://openrig.dev/docs/getting-started">its first steps</a></td><td>OpenRig: the command <code>rig</code> and the skills for teams of agents</td><td>Part 10</td></tr>
@@ -661,7 +661,7 @@
 <li>
 <p>Install the specification plugin. Its one hook refuses a direct edit of a specification file, and only in a project that has this control on. It is the safe first step.</p>
 <pre><code>/plugin install spec@raspy</code></pre>
-<p>Adds the command <code>dev-spec</code> and three skills. Try it: give a goal to a session and say "spec this out".</p>
+<p>Adds the command <code>raspy-spec</code> and three skills. Try it: give a goal to a session and say "spec this out".</p>
 </li>
 <li>
 <p>Read what the next plugin brings before you install it.</p>
@@ -671,14 +671,14 @@
 <li>
 <p>Install the rules plugin. Read its README first: its hooks refuse some shell commands and run the check of a project when a session stops. That is their purpose, but you must know it before it occurs.</p>
 <pre><code>/plugin install rules@raspy</code></pre>
-<p>Adds the guard, the Git hooks and the command <code>dev-project</code>.</p>
+<p>Adds the guard, the Git hooks and the command <code>raspy-project</code>.</p>
 </li>
 <li>
 <p>Install the other three when you want them.</p>
 <pre><code>/plugin install sessions@raspy
 /plugin install loop@raspy
 /plugin install method@raspy</code></pre>
-<p><code>sessions</code> gives the titles and the index. <code>loop</code> gives <code>dev-loop</code>. <code>method</code> gives the engineering skills, with <code>/raspy</code> as the front door.</p>
+<p><code>sessions</code> gives the titles and the index. <code>loop</code> gives <code>raspy-loop</code>. <code>method</code> gives the engineering skills, with <code>/raspy</code> as the front door.</p>
 </li>
 </ol>
 <p>Two notes from the README. Claude Code copies an installed plugin into its own cache folder. The plugins find each other through the variable <code>RASPY_HOME</code>, so set it to a clone of the repository when a command of one plugin must use a different plugin. And the hooks have one owner on each machine. A settings file that holds the hooks of raspy sets the variable <code>RASPY_HOOKS=settings</code>. Each hook of a plugin then does nothing, so no hook runs two times.</p>
