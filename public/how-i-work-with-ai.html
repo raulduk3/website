@@ -160,7 +160,7 @@
 <tr><th>Way</th><th>What you do</th><th>Example</th></tr>
 </thead>
 <tbody>
-<tr><td>Say the task</td><td>Write the task in plain words. The agent selects the skill from its description.</td><td>"Run the loop" loads my skill <code>loop</code></td></tr>
+<tr><td>Say the task</td><td>Write the task in plain words. The agent selects the skill from its description.</td><td>"Run the loop" loads my skill <code>implement</code></td></tr>
 <tr><td>Name the skill</td><td>Type a slash and the name</td><td><code>/intake</code></td></tr>
 <tr><td>Write a skill</td><td>Make a folder with a <code>SKILL.md</code> in a place that the agent program reads</td><td><code>~/.claude/skills/NAME/SKILL.md</code></td></tr>
 </tbody>
@@ -208,10 +208,10 @@
 <p>Land the goal. I run this step myself in a terminal. An agent is refused.</p>
 </li>
 </ol>
-<p>Some of these skills are my own. The engineering skills are ports of pstack, a set of skills that Lauren Tan wrote for Cursor. All of them are in raspy. The names are not important. The idea is: one small skill for each moment, and a clear way to start it.</p>
+<p>Some of these skills are my own. The engineering skills are adapted from two public sets: pstack, which Lauren Tan wrote for Cursor, and the skills of Matt Pocock. All of them are in raspy. The names are not important. The idea is: one small skill for each moment, and a clear way to start it.</p>
 
 <p>A plugin is a package. It brings a set of parts to an agent program as one unit, which you install and update together. It can hold skills, slash commands, hooks, subagent definitions and MCP servers. A marketplace is a Git repository that lists plugins, so that an agent program can install them from it.</p>
-<p>The difference in one line: a skill is one set of instructions, and a plugin is the box that brings skills, hooks and tools to a machine. My tools in raspy are five plugins of this kind.</p>
+<p>The difference in one line: a skill is one set of instructions, and a plugin is the box that brings skills, hooks and tools to a machine. My tools in raspy are six plugins of this kind.</p>
 
 <h3>Keep skills out of the places that do not need them</h3>
 <p>Each description that loads is in each model call of that session. With many skills and plugins, the list gets long, the agent program cuts the descriptions, and the agent selects worse. So a skill must load only where it is necessary. Five things decide that:</p>
@@ -222,12 +222,12 @@
 <tbody>
 <tr><td>The place of the folder</td><td>A skill in the home folder loads in each session of that user. A skill in <code>.claude/skills</code> of a repository loads only in that repository. A plugin loads where it is enabled: for the user, or for one project.</td></tr>
 <tr><td>A flag in the skill file</td><td>With the line <code>disable-model-invocation: true</code>, the description does not load. The skill starts only when you type its name with a slash. Its cost is zero until then. Claude Code and Pi read this flag. Codex needs its own file for the same effect. Test each agent program; do not assume that a flag of one works in a different one.</td></tr>
-<tr><td>The identity</td><td>Each user of the machine has a home with its own skill folder. A role gets only the skills of its work. My personal assistant has none of the engineering skills.</td></tr>
+<tr><td>The identity</td><td>Each user of the machine has a home with its own skill folder. A role gets only the skills that its list names.</td></tr>
 <tr><td>The agent program</td><td>Each agent program reads its own folders. Claude Code, Codex and Pi do not see the same set unless you link the folders.</td></tr>
 <tr><td>The application account</td><td>A desktop or chat application adds the skills and plugins of its account to each of its sessions. They do not come from your machine.</td></tr>
 </tbody>
 </table>
-<p>My numbers show the effect. I have 64 skills. 52 of them have the flag, because I start them myself. The other 12 load their description, which is approximately 1,100 tokens in each session. One plugin that is enabled for my user adds approximately 2,100 tokens more. That one plugin costs more than all my own skills together, in each session, also in the projects that never use it.</p>
+<p>My numbers show the effect. I have 55 skills. 41 of them have the flag, because I start them myself. The other 14 load their description, which is approximately 1,300 tokens in each session. One plugin that is enabled for my user adds approximately 1,600 tokens more. That one plugin costs more than all my own skills together, in each session, also in the projects that never use it.</p>
 <ol>
 <li>
 <p>Read what a plugin brings and what it costs.</p>
@@ -318,7 +318,7 @@
 <h2>8. One server</h2>
 <p>All the work occurs on one server. It holds each project, each agent and each record. My laptop is only a window: a desktop application, an editor and a terminal, all through SSH. The laptop holds no project.</p>
 <p>I do this for three reasons. A session continues when the laptop sleeps. The rules, the accounts and the records are in one place. And an agent never has access to my personal machine.</p>
-<p>Two repositories define the server. One defines the machine: services, roles and accounts. The other holds the tools that control agents. It is public, has the name raspy, and has five plugins: <code>spec</code> (the specification), <code>rules</code> (the guard, the hooks, the tiers), <code>sessions</code> (titles and one index), <code>loop</code> (workers on one goal) and <code>method</code> (the engineering skills).</p>
+<p>Two repositories define the server. One defines the machine: services, roles and accounts. The other holds the tools that control agents. It is public, has the name raspy, and has six plugins: <code>spec</code> (the specification), <code>rules</code> (the guard, the hooks, the tiers), <code>sessions</code> (titles and one index), <code>implement</code> (workers on one goal), <code>method</code> (the engineering skills) and <code>calc</code> (exact arithmetic).</p>
 <p>The server runs an installed release of each repository, not the checkout. An agent that edits the checkout thus does not change the rules that control it. A new release is a decision that I make.</p>
 <p>Three more parts make many sessions manageable. Each session gets a title in one format, <code>purpose(area): Description</code>. One index lists the sessions of all agent programs. One command reads how much usage each account has left.</p>
 </section>
@@ -393,37 +393,37 @@
 </ol>
 
 <h3>The loop: several workers on one goal</h3>
-<p>The loop is my method for level 3. A goal becomes a list of tasks. Each task gets one worker in its own worktree. Each finished task becomes one commit on the goal branch. I then put the goal branch into the main branch. The commands are from the plugin <code>loop</code> of raspy.</p>
+<p>The loop is my method for level 3. A goal becomes a list of tasks. Each task gets one worker in its own worktree. Each finished task becomes one commit on the goal branch. I then put the goal branch into the main branch. The commands are from the plugin <code>implement</code> of raspy.</p>
 <ol>
 <li>
 <p>Make the goal branch.</p>
-<pre><code>raspy-loop start OWNER/REPO TYPE/SLUG</code></pre>
+<pre><code>raspy-implement start OWNER/REPO TYPE/SLUG</code></pre>
 <p>Makes one branch for the goal, for example <code>feat/login</code>. All the work of the goal goes to this branch.</p>
 </li>
 <li>
 <p>Give each ready task a worker.</p>
-<pre><code>raspy-loop go OWNER/REPO</code></pre>
+<pre><code>raspy-implement go OWNER/REPO</code></pre>
 <p>Starts one headless agent for each ready task, each in its own worktree. A setting of the project limits the number. Most of my projects have two.</p>
 </li>
 <li>
 <p>Read the state.</p>
-<pre><code>raspy-loop status OWNER/REPO</code></pre>
+<pre><code>raspy-implement status OWNER/REPO</code></pre>
 <p>Prints each task and the state of its worker.</p>
 </li>
 <li>
 <p>Add a finished task to the goal branch.</p>
-<pre><code>raspy-loop fold OWNER/REPO N</code></pre>
+<pre><code>raspy-implement fold OWNER/REPO N</code></pre>
 <p>Adds the work of task N as one squash commit. The many small commits of the worker become one.</p>
 </li>
 <li>
 <p>Land the goal.</p>
-<pre><code>raspy-loop land OWNER/REPO</code></pre>
+<pre><code>raspy-implement land OWNER/REPO</code></pre>
 <p>Puts the goal branch into the main branch as the tier says. I run this command in a terminal. An agent that runs it is refused.</p>
 </li>
 </ol>
 <h3>The forge: one full check for a batch of tasks</h3>
 <p>The loop has one slow part: the full check. In the loop, a goal with 24 tasks needs 25 runs of the same build and the same tests. The workers wait for the machine, and the machine does the same work again and again.</p>
-<p>The forge is the loop for a goal with many tasks. Many workers write code at the same time. One orchestrator checks their results together. The command is <code>raspy-forge</code>, also from the plugin <code>loop</code>.</p>
+<p>The forge is the loop for a goal with many tasks. Many workers write code at the same time. One orchestrator checks their results together. The command is <code>raspy-forge</code>, also from the plugin <code>implement</code>.</p>
 <p>No two workers write in the same worktree. The workers share the repository, the goal branch and one check folder. This is what makes the forge fast:</p>
 <table border="1" cellpadding="6" cellspacing="0">
 <thead>
@@ -448,7 +448,7 @@
 <li>
 <p>Make the goal branch.</p>
 <pre><code>raspy-forge loop -- start TYPE/SLUG</code></pre>
-<p>Starts <code>raspy-loop</code> with the values of the profile.</p>
+<p>Starts <code>raspy-implement</code> with the values of the profile.</p>
 </li>
 <li>
 <p>See which tasks can start.</p>
@@ -466,7 +466,7 @@
 <p>Stacks the results on the goal branch in the check folder, runs the full check one time, and folds each good task as one commit.</p>
 </li>
 </ol>
-<p>The last step does not change: I land the goal with <code>raspy-loop land</code>.</p>
+<p>The last step does not change: I land the goal with <code>raspy-implement land</code>.</p>
 <p>The forge is files, Git and shell commands. Thus one forge can use each kind of worker: a headless run of Claude Code or Pi, a run of Codex, or a seat of a rig. The orchestrator is the one agent session that lives for the full goal. It writes its state to files, and it hands over to a new session when its context is half full.</p>
 <p>The forge needs proof, as each other part of the method does. For a project with no full check, it stacks the batch and folds nothing. Use the forge for a goal with many tasks that change different paths. For a small goal, the loop is enough.</p>
 
@@ -637,13 +637,15 @@
 <tr><th>Part</th><th>Link</th><th>What you get</th><th>Explained in</th></tr>
 </thead>
 <tbody>
-<tr><td>My plugins</td><td><a href="https://github.com/raulduk3/raspy">github.com/raulduk3/raspy</a></td><td>A marketplace with five plugins for Claude Code, Codex and Pi. MIT license.</td><td>Parts 5 to 7 and 10</td></tr>
+<tr><td>My plugins</td><td><a href="https://github.com/raulduk3/raspy">github.com/raulduk3/raspy</a></td><td>A marketplace with six plugins for Claude Code, Codex and Pi. MIT license.</td><td>Parts 5 to 7 and 10</td></tr>
 <tr><td>Plugin <code>spec</code></td><td><a href="https://github.com/raulduk3/raspy/tree/main/plugins/spec">plugins/spec</a></td><td>The specification tree, the command <code>raspy-spec</code>, and the skills <code>intake</code>, <code>distill</code> and <code>spec-lint</code></td><td>Part 6</td></tr>
 <tr><td>Plugin <code>rules</code></td><td><a href="https://github.com/raulduk3/raspy/tree/main/plugins/rules">plugins/rules</a></td><td>The repository tiers, the shell guard, the Git hooks, the check at the end of a session, the commands <code>raspy-project</code> and <code>ai-guardrails</code>, and the skill <code>develop</code>, which is the entry file of a session in general terms</td><td>Part 7</td></tr>
 <tr><td>Plugin <code>sessions</code></td><td><a href="https://github.com/raulduk3/raspy/tree/main/plugins/sessions">plugins/sessions</a></td><td>One title format and one index for the sessions of all agent programs, the usage of each account, and the skill <code>development-workspace</code></td><td>Part 8</td></tr>
-<tr><td>Plugin <code>loop</code></td><td><a href="https://github.com/raulduk3/raspy/tree/main/plugins/loop">plugins/loop</a></td><td>The loop and the forge: <code>raspy-loop</code>, <code>raspy-forge</code>, task files, and the skills <code>loop</code>, <code>new-repo</code>, <code>adopt-repo</code> and <code>setup-rig</code></td><td>Part 10</td></tr>
-<tr><td>Plugin <code>method</code></td><td><a href="https://github.com/raulduk3/raspy/tree/main/plugins/method">plugins/method</a></td><td>The 46 engineering skills. Part 5 names some of them: <code>raspy</code>, <code>architect</code>, <code>arena</code>, <code>how</code>, <code>why</code>, <code>teach</code>, <code>interrogate</code>, <code>blast-radius</code>, <code>tdd</code>, <code>unslop</code>, <code>reflect</code> and the 23 principle skills. They are ports of pstack.</td><td>Part 5</td></tr>
-<tr><td>The source of the engineering skills</td><td><a href="https://github.com/cursor/plugins/tree/main/pstack">github.com/cursor/plugins, folder pstack</a></td><td>pstack, which Lauren Tan wrote for Cursor. MIT license. Her main skill has the name <code>poteto-mode</code>; the port in raspy has the name <code>/raspy</code>.</td><td>Part 5</td></tr>
+<tr><td>Plugin <code>implement</code></td><td><a href="https://github.com/raulduk3/raspy/tree/main/plugins/implement">plugins/implement</a></td><td>The loop and the forge: <code>raspy-implement</code>, <code>raspy-forge</code>, task files, and the skills <code>implement</code>, <code>new-repo</code>, <code>adopt-repo</code> and <code>setup-rig</code></td><td>Part 10</td></tr>
+<tr><td>Plugin <code>method</code></td><td><a href="https://github.com/raulduk3/raspy/tree/main/plugins/method">plugins/method</a></td><td>The 34 engineering skills. Part 5 names some of them: <code>raspy</code>, <code>architect</code>, <code>arena</code>, <code>how</code>, <code>why</code>, <code>teach</code>, <code>interrogate</code>, <code>blast-radius</code>, <code>tdd</code>, <code>unslop</code>, <code>reflect</code> and <code>principles</code>, which holds 24 principles in one file. A table in the plugin gives the source of each.</td><td>Part 5</td></tr>
+<tr><td>Plugin <code>calc</code></td><td><a href="https://github.com/raulduk3/raspy/tree/main/plugins/calc">plugins/calc</a></td><td>The command <code>raspy-calc</code>: exact arithmetic with a signed receipt, so the model does no sum by itself</td><td>Not in this post</td></tr>
+<tr><td>The source of the engineering skills</td><td><a href="https://github.com/cursor/plugins/tree/main/pstack">github.com/cursor/plugins, folder pstack</a></td><td>pstack, which Lauren Tan wrote for Cursor. MIT license. Her main skill has the name <code>poteto-mode</code>; the adapted one in raspy has the name <code>/raspy</code>.</td><td>Part 5</td></tr>
+<tr><td>The second source</td><td><a href="https://github.com/mattpocock/skills">github.com/mattpocock/skills</a></td><td>The skills of Matt Pocock. MIT license. Parts of them are in my skills <code>grill</code>, <code>intake</code>, <code>interrogate</code>, <code>teach</code> and <code>perfect-docs</code>.</td><td>Part 5</td></tr>
 <tr><td>Rigs</td><td><a href="https://github.com/mvschwarz/openrig">github.com/mvschwarz/openrig</a>, and <a href="https://openrig.dev/docs/getting-started">its first steps</a></td><td>OpenRig: the command <code>rig</code> and the skills for teams of agents</td><td>Part 10</td></tr>
 <tr><td>Local models</td><td><a href="https://github.com/ggml-org/llama.cpp">github.com/ggml-org/llama.cpp</a></td><td>The program that runs a model on your own machine</td><td>Part 11</td></tr>
 <tr><td>My dotfiles</td><td><a href="https://github.com/raulduk3/raulduk3">github.com/raulduk3/raulduk3</a></td><td>My zsh and Neovim settings</td><td>Not in this post</td></tr>
@@ -652,7 +654,7 @@
 </table>
 
 <h3>Install my plugins in Claude Code</h3>
-<p>Each plugin uses the plugins before it in this sequence: <code>spec</code>, <code>rules</code>, <code>sessions</code>, <code>loop</code>. Install them in this sequence, and stop after the one that you want. The plugin <code>method</code> uses the code of no other plugin, so you can install it alone.</p>
+<p>Each plugin uses the plugins before it in this sequence: <code>spec</code>, <code>rules</code>, <code>sessions</code>, <code>implement</code>. Install them in this sequence, and stop after the one that you want. The plugins <code>method</code> and <code>calc</code> use the code of no other plugin, so you can install each one alone.</p>
 <ol>
 <li>
 <p>Add the marketplace one time.</p>
@@ -677,9 +679,9 @@
 <li>
 <p>Install the other three when you want them.</p>
 <pre><code>/plugin install sessions@raspy
-/plugin install loop@raspy
+/plugin install implement@raspy
 /plugin install method@raspy</code></pre>
-<p><code>sessions</code> gives the titles and the index. <code>loop</code> gives <code>raspy-loop</code>. <code>method</code> gives the engineering skills, with <code>/raspy</code> as the front door.</p>
+<p><code>sessions</code> gives the titles and the index. <code>implement</code> gives <code>raspy-implement</code>. <code>method</code> gives the engineering skills, with <code>/raspy</code> as the front door.</p>
 </li>
 </ol>
 <p>Two notes from the README. Claude Code copies an installed plugin into its own cache folder. The plugins find each other through the variable <code>RASPY_HOME</code>, so set it to a clone of the repository when a command of one plugin must use a different plugin. And the hooks have one owner on each machine. A settings file that holds the hooks of raspy sets the variable <code>RASPY_HOOKS=settings</code>. Each hook of a plugin then does nothing, so no hook runs two times.</p>
