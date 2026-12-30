@@ -25,7 +25,7 @@
         </p>
         <p>
           You need to know Git and how to use a terminal. You do not need to
-          know AI. The book has eight short chapters.
+          know AI. The book has nine short chapters.
         </p>
       </header>
 
@@ -36,6 +36,11 @@
           <li><a href="#agent">What an agent is</a></li>
           <li><a href="#doors">The many doors</a></li>
           <li><a href="#raspy">Why I wrote raspy</a></li>
+          <li>
+            <a href="#skills"
+              >Skills: the right instructions at the right time</a
+            >
+          </li>
           <li><a href="#project">Start a project, or join one in motion</a></li>
           <li><a href="#goal">One goal, from an idea to the main branch</a></li>
           <li><a href="#pr">The pull request is the product</a></li>
@@ -46,9 +51,11 @@
       <section id="vibe">
         <h2>1. Vibe coding, and where it stops</h2>
         <p>
-          Vibe coding is simple. You tell an AI agent what you want. The agent
-          writes the code. You run it, and you tell the agent what looks wrong.
-          You do not read the code.
+          Vibe coding is simple. An AI agent is a program that writes and
+          changes code from instructions in plain words. Chapter 2 explains how
+          it works. You tell the agent what you want. That instruction is a
+          prompt. The agent writes the code. You run it, and you tell the agent
+          what looks wrong. You do not read the code.
         </p>
         <p>
           It works. For a small game, a prototype or a script that you use one
@@ -105,18 +112,80 @@
         <p>Remember three facts about an agent:</p>
         <ul>
           <li>
-            It is fast. It writes in minutes what a person writes in a day.
+            It is fast. It writes in minutes what a person writes in a day. So
+            the slow step is the person who reads the result (chapter 8).
           </li>
           <li>
             It is wrong often enough to matter, and it does not know when it is
-            wrong.
+            wrong. So each result needs a proof, and each limit must be in code
+            (chapters 3 and 4).
           </li>
           <li>
             It has no memory. Each session knows only the text that it reads in
-            that session.
+            that session. So all that must last is in files: the specification,
+            the tasks and the settings (chapters 4 to 7).
           </li>
         </ul>
         <p>Each part of my method comes from one of these facts.</p>
+        <h3>The words that the rest of the book uses</h3>
+        <dl>
+          <dt>Prompt</dt>
+          <dd>
+            The text that you give to an agent: a question or an instruction in
+            plain words.
+          </dd>
+          <dt>Context</dt>
+          <dd>
+            All the text that the model reads for one step: the instructions,
+            the conversation, the files that it read and the output of its
+            commands. The model reads all of it again at each step of the loop.
+            The context has a limit. When it is full, a summary replaces the old
+            part.
+          </dd>
+          <dt>Models and price</dt>
+          <dd>
+            A provider is a company that sells access to models. It sells
+            several. A larger model has better judgment, is slower and costs
+            more. A smaller model is fast and cheap. You pay for the text that
+            goes in and out, or you pay a monthly price for an account with a
+            usage limit.
+          </dd>
+          <dt>Approval</dt>
+          <dd>
+            An agent program asks you before some actions, for example before a
+            command that can change something outside the project. You say yes
+            or no in its window.
+          </dd>
+          <dt>Instruction file</dt>
+          <dd>
+            A text file that the agent program reads at the start of each
+            session. You write it. It is in the repository or in your home
+            folder. Claude Code reads <code>CLAUDE.md</code>, and many other
+            programs read <code>AGENTS.md</code>.
+          </dd>
+          <dt>Hook</dt>
+          <dd>
+            A small program that the agent program starts at a fixed moment, for
+            example before each shell command. The hook can refuse the command.
+            A hook that refuses commands is a guard.
+          </dd>
+          <dt>Git hook</dt>
+          <dd>
+            A script that Git starts before a commit or a push. It is a part of
+            Git, not of an agent program. So it applies to each agent program
+            and to each person.
+          </dd>
+          <dt>Skill</dt>
+          <dd>
+            A folder of instructions for one kind of task. Chapter 5 explains
+            it.
+          </dd>
+          <dt>Plugin</dt>
+          <dd>
+            A package that brings skills, hooks and commands to an agent program
+            in one install.
+          </dd>
+        </dl>
       </section>
 
       <section id="doors">
@@ -203,7 +272,8 @@
         <p>
           A control that covers only one door is not a control. So my rules
           cannot be in a prompt. They must be below all the doors, in code that
-          each agent meets. This was the first reason for raspy.
+          each agent meets. This was the first reason for raspy, the set of
+          tools that I wrote. Chapter 4 describes it.
         </p>
 
         <h3>Four agent programs, one set of rules</h3>
@@ -219,61 +289,64 @@
           I do not want four sets of habits. The installer of raspy gives each
           program the same parts, in the form that the program accepts.
         </p>
-        <table border="1" cellpadding="6" cellspacing="0">
-          <thead>
-            <tr>
-              <th>Part</th>
-              <th>Claude Code</th>
-              <th>Codex</th>
-              <th>Pi</th>
-              <th>Antigravity</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>The standing instructions of each session</td>
-              <td>An include in its instruction file</td>
-              <td>The same text in its own file</td>
-              <td>The same text in its own file</td>
-              <td>It reads the file of Codex through a link</td>
-            </tr>
-            <tr>
-              <td>The skills</td>
-              <td>Installed</td>
-              <td>Installed</td>
-              <td>Installed</td>
-              <td>Installed</td>
-            </tr>
-            <tr>
-              <td>A guard that reads each shell command</td>
-              <td>A hook</td>
-              <td>A hook, after I approve it, and command rules</td>
-              <td>An extension</td>
-              <td>A hook and a deny list</td>
-            </tr>
-            <tr>
-              <td>A guard that reads each file edit</td>
-              <td>A hook</td>
-              <td>None</td>
-              <td>None</td>
-              <td>None</td>
-            </tr>
-            <tr>
-              <td>A session title in one format, and one index</td>
-              <td>A hook</td>
-              <td>A hook</td>
-              <td>An extension</td>
-              <td>None</td>
-            </tr>
-            <tr>
-              <td>One model file for each kind of work</td>
-              <td>Yes</td>
-              <td>Yes</td>
-              <td>Yes</td>
-              <td>No</td>
-            </tr>
-          </tbody>
-        </table>
+        <details>
+          <summary>The table: which part each program gets</summary>
+          <table border="1" cellpadding="6" cellspacing="0">
+            <thead>
+              <tr>
+                <th>Part</th>
+                <th>Claude Code</th>
+                <th>Codex</th>
+                <th>Pi</th>
+                <th>Antigravity</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>The standing instructions of each session</td>
+                <td>An include in its instruction file</td>
+                <td>The same text in its own file</td>
+                <td>The same text in its own file</td>
+                <td>It reads the file of Codex through a link</td>
+              </tr>
+              <tr>
+                <td>The skills</td>
+                <td>Installed</td>
+                <td>Installed</td>
+                <td>Installed</td>
+                <td>Installed</td>
+              </tr>
+              <tr>
+                <td>A guard that reads each shell command</td>
+                <td>A hook</td>
+                <td>A hook, after I approve it, and command rules</td>
+                <td>An extension</td>
+                <td>A hook and a deny list</td>
+              </tr>
+              <tr>
+                <td>A guard that reads each file edit</td>
+                <td>A hook</td>
+                <td>None</td>
+                <td>None</td>
+                <td>None</td>
+              </tr>
+              <tr>
+                <td>A session title in one format, and one index</td>
+                <td>A hook</td>
+                <td>A hook</td>
+                <td>An extension</td>
+                <td>None</td>
+              </tr>
+              <tr>
+                <td>One model file for each kind of work</td>
+                <td>Yes</td>
+                <td>Yes</td>
+                <td>Yes</td>
+                <td>No</td>
+              </tr>
+            </tbody>
+          </table>
+        </details>
         <p>
           The table has empty places, and I do not hide them. The hooks of Git
           are the layer below all four programs. They apply to each commit and
@@ -282,9 +355,11 @@
         </p>
         <p>
           A guard stops a mistake before it causes damage. It is not a sandbox.
-          I do not give an agent with no person present the three things
-          together that make a leak possible: private data, content from other
-          people, and a way to send data out.
+          An agent can obey an instruction that it finds in text from a
+          different person, for example in a web page or in an issue. So I do
+          not give an agent with no person present the three things together
+          that make a leak possible: private data, content from other people,
+          and a way to send data out.
         </p>
 
         <h3>Know what runs</h3>
@@ -293,9 +368,10 @@
           session gets a title in one format:
           <code>purpose(area): Description</code>. One index lists the sessions
           of Claude Code, Codex and Pi, and I can continue each of them from one
-          menu. One command shows the usage that each account has left, and a
-          resolver gives each new session an account. Without these parts, ten
-          sessions are ten windows with no names.
+          menu. I have more than one account at the providers, and each account
+          has a usage limit. One command shows what each account has left, and
+          one program selects the account of each new session. Without these
+          parts, ten sessions are ten windows with no names.
         </p>
       </section>
 
@@ -327,11 +403,20 @@
             <tr>
               <td>"Done" is not proof, and each door has different rules</td>
               <td>
-                One check command for each project, which runs when a session
-                stops. A guard that reads each shell command before it runs. Git
-                hooks below all of it.
+                One check command for each project. It runs when the agent ends
+                its work with changed files, and a failure sends the agent back
+                to work. A guard that reads each shell command before it runs.
+                Git hooks below all of it.
               </td>
               <td><code>rules</code></td>
+            </tr>
+            <tr>
+              <td>The agent changes more than you asked</td>
+              <td>
+                Each task names the paths that it can change. A change outside
+                these paths is refused.
+              </td>
+              <td><code>implement</code></td>
             </tr>
             <tr>
               <td>A large goal fills one conversation</td>
@@ -368,6 +453,18 @@
             </tr>
           </tbody>
         </table>
+        <p>
+          A requirement is one numbered sentence that a test can prove. In a
+          short form, one requirement with its links looks like this:
+        </p>
+        <pre><code>SRS-P10.337  A job with two visits shows the price lines of each visit in its own group.
+  code:   src/pricing/
+  tests:  tests/pricing.test.ts</code></pre>
+        <p>
+          The number lets a task, a commit and a test name the same requirement.
+          When the sentence changes, the links show which code and which tests
+          must change with it.
+        </p>
         <p>Three rules are behind all six plugins:</p>
         <ul>
           <li>Give the agent a small task and exact context.</li>
@@ -379,8 +476,9 @@
           a request, and the model usually obeys it. A hook is ordinary code
           that the agent program starts before each command. It always applies
           its rule. While I worked on this page, the guard refused a command
-          from the agent. The agent reported the refusal and did not try to get
-          around it.
+          from the agent, because the command named the setting of the Git
+          hooks. The agent reported the refusal and did not try to get around
+          it.
         </p>
 
         <h3>Why each project has its own settings</h3>
@@ -407,8 +505,13 @@
               <td>Tier</td>
               <td>
                 Which branches can an agent make, and who puts work into the
-                main branch? There are five tiers, from a folder with no Git to
-                a fork of the code of a different person.
+                main branch? There are five tiers. Tier 0: a folder with no Git.
+                Tier 1: my own project, where the agent works on the main branch
+                and can push. Tier 2: my own project that several agents share,
+                with one branch for each goal, and I put the branch into the
+                main branch. Tier 3: company code, with one branch and one draft
+                pull request, and a person merges. Tier 4: a copy of the code of
+                a different person, where nothing is pushed to the original.
               </td>
             </tr>
             <tr>
@@ -463,12 +566,176 @@
         </p>
       </section>
 
+      <section id="skills">
+        <h2>5. Skills: the right instructions at the right time</h2>
+        <p>
+          An agent knows much about software in general. It knows nothing about
+          how I want a piece of work done. The simple answer is to write all my
+          methods into one file that each session reads at its start. This
+          fails. The agent must read that file again in each step, and the file
+          fills the limited space that the agent needs for the work. An agent
+          with fifty pages of instructions obeys them worse than an agent with
+          one page.
+        </p>
+        <p>
+          A skill solves this problem. A skill is a folder with one text file.
+          The file holds the instructions for one kind of task, for example "how
+          to find what a change can break". Think of one chapter of a manual.
+          The agent does not read the manual at the start. It reads the list of
+          the chapter titles, and it opens one chapter when a task needs it.
+        </p>
+
+        <h3>How a skill loads</h3>
+        <ol>
+          <li>
+            At the start of a session, the agent gets one line for each skill:
+            its name, and when to use it. A session with thirty skills reads
+            thirty lines, not thirty files.
+          </li>
+          <li>
+            I say what I want in plain words, for example "land the goal". This
+            means: put the finished work into the main branch.
+          </li>
+          <li>
+            The agent compares my words with the lines. One line says: "Land the
+            open goal of a repository. Use for 'land it' or 'land the goal'. Not
+            for a deploy."
+          </li>
+          <li>
+            The agent opens the full file of that skill and follows its steps.
+          </li>
+          <li>
+            A large skill is divided again. Its main file is short, and it names
+            one more file for each kind of work: a bug, a new feature, a change
+            of structure. The agent opens only the file for the work that it
+            has.
+          </li>
+        </ol>
+        <p>
+          So the agent reads each instruction at the moment when it needs it,
+          and not before. Four things decide that moment:
+        </p>
+        <table border="1" cellpadding="6" cellspacing="0">
+          <thead>
+            <tr>
+              <th>What decides</th>
+              <th>How it works</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>The line of the skill</td>
+              <td>
+                The line says when to use the skill and when not to use it. A
+                skill with a bad line is never opened, or it is opened for the
+                wrong work. This line is the most important sentence of a skill.
+              </td>
+            </tr>
+            <tr>
+              <td>The entry text</td>
+              <td>
+                Each session reads one short text at its start. It sends each
+                kind of work to a skill: notes or a goal go to the skill for the
+                specification, many ready tasks go to the skill for workers, and
+                one careful change goes to the skill for the method.
+              </td>
+            </tr>
+            <tr>
+              <td>The place of the folder</td>
+              <td>
+                A skill in the folder of one repository loads only in that
+                repository. A skill in my home folder loads in each session.
+              </td>
+            </tr>
+            <tr>
+              <td>A flag</td>
+              <td>
+                A skill that I use rarely has a flag. Its line does not load, so
+                it costs nothing. It starts only when I name it.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>Skills give an agent its scope</h3>
+        <p>
+          The same model can be many different workers. The difference is what
+          each one gets: its instructions, its skills, its tools and its files.
+          An agent with fewer skills is not weaker. It is more exact. It has
+          less to read, fewer choices, and fewer ways to do the wrong work.
+        </p>
+        <p>
+          A role is a name for three things: a text that says who the agent is,
+          a list of skills, and a set of limits. One table gives each role its
+          list, and the installer gives a role only the skills on that list. A
+          worker is a smaller thing than a role. It lives for one task, and its
+          brief is its complete world.
+        </p>
+        <table border="1" cellpadding="6" cellspacing="0">
+          <thead>
+            <tr>
+              <th>Agent</th>
+              <th>What it gets</th>
+              <th>What it does not get</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>The engineering role</td>
+              <td>
+                The skills for the specification, the method and the workers
+              </td>
+              <td>My personal data</td>
+            </tr>
+            <tr>
+              <td>The personal assistant role</td>
+              <td>Its own home folder, and only the entry text</td>
+              <td>The engineering skills</td>
+            </tr>
+            <tr>
+              <td>The systems role</td>
+              <td>The skills for work on a machine, a network or a service</td>
+              <td>The work of a project</td>
+            </tr>
+            <tr>
+              <td>A worker on one task</td>
+              <td>
+                One brief: the goal, the paths that it can change, the files to
+                read and the commands that prove the result. The brief names the
+                one instruction file to read.
+              </td>
+              <td>
+                The plan of the complete goal, and the right to change a file
+                outside its paths
+              </td>
+            </tr>
+            <tr>
+              <td>A reviewer</td>
+              <td>
+                The diff, the skill that looks for faults, and a model from a
+                different maker
+              </td>
+              <td>A copy of the files that it can change</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          One rule keeps this safe. A skill is a request, and a hook is a rule.
+          A skill tells the agent how to do good work, and the agent usually
+          obeys. A limit that must hold, for example "do not change a file
+          outside the task", is in code that refuses the change. I put each
+          method in a skill and each limit in code.
+        </p>
+      </section>
+
       <section id="project">
-        <h2>5. Start a project, or join one in motion</h2>
+        <h2>6. Start a project, or join one in motion</h2>
         <p>
           All work starts in one of three situations. The first minutes are
           different in each one, and most damage by agents happens in those
-          minutes.
+          minutes. The prompts in this chapter and in chapter 7 need my tools.
+          Chapter 9 shows how to install them, and it gives the same first steps
+          with no tools.
         </p>
         <table border="1" cellpadding="6" cellspacing="0">
           <thead>
@@ -513,12 +780,13 @@
             <p>Make the repository.</p>
             <pre><code>Start a new project in the folder NAME</code></pre>
             <p>
-              Asks only three things: the folder, if the project is personal or
-              professional, and if it needs GitHub now. Then it makes the
-              repository from a template: the instruction files for agents, an
-              empty specification, a folder for tasks and a check script. It
-              writes the tier, makes the first commit and registers the project.
-              It writes no code, because the template fits each language.
+              The agent asks only three things: the folder, if the project is
+              personal or professional, and if it needs GitHub now. Then it
+              makes the repository from a template: the instruction files for
+              agents, an empty specification, a folder for tasks and a check
+              script. It writes the tier, makes the first commit and registers
+              the project. It writes no code, because the template fits each
+              language.
             </p>
           </li>
           <li>
@@ -532,7 +800,7 @@
             </p>
           </li>
           <li>
-            <p>Build the tasks, as chapter 6 shows.</p>
+            <p>Build the tasks, as chapter 7 shows.</p>
           </li>
         </ol>
         <p>
@@ -623,14 +891,15 @@
         </ol>
         <p>
           To continue my own work from an earlier day, I do not start with a new
-          prompt. The session index finds the session and its handoff, with the
-          branch, the verified progress and the next step. A new session reads
-          that record, because it has no memory of the old one.
+          prompt. The session index finds the session and its handoff, a short
+          record that the old session wrote, with the branch, the verified
+          progress and the next step. A new session reads that record, because
+          it has no memory of the old one.
         </p>
       </section>
 
       <section id="goal">
-        <h2>6. One goal, from an idea to the main branch</h2>
+        <h2>7. One goal, from an idea to the main branch</h2>
         <p>
           This chapter follows one goal through the method. One idea makes it
           efficient: each kind of work goes to the cheapest thing that can do
@@ -682,8 +951,9 @@
           <dt>Slot</dt>
           <dd>
             The worktree of a worker: a separate working folder of the same
-            repository. A slot has no branch of its own, and the next task uses
-            it again.
+            repository. A slot has no branch of its own. The worker commits
+            there, and the fold copies its commits to the goal branch as one
+            commit. Then the next task uses the slot again.
           </dd>
           <dt>Check</dt>
           <dd>
@@ -751,9 +1021,11 @@
                 >Give the goal to an orchestrator on the strongest
                 model.</strong
               >
-              One session owns the goal. It writes a brief for each task, reads
-              the results and decides. It never writes code. A worker cannot ask
-              a question, so the brief must hold all that the worker needs: the
+              This is the session that I speak to. An agent can start other
+              agents: it gives each one a prompt and reads its result. This one
+              session owns the goal. It writes a brief for each task, reads the
+              results and decides. It never writes code. A worker cannot ask a
+              question, so the brief must hold all that the worker needs: the
               goal, the paths, the files to read, the commands that prove the
               result and the things that are forbidden.
             </p>
@@ -807,8 +1079,8 @@
             <p><strong>Land.</strong></p>
             <pre><code>Land the goal</code></pre>
             <p>
-              Shows what lands and runs the full check one last time. The
-              application asks me first, and nothing lands without my yes.
+              Shows what lands and runs the full check one last time. The agent
+              program asks me first, and nothing lands without my yes.
             </p>
           </li>
         </ol>
@@ -863,130 +1135,134 @@
           No step has a value of its own. Each step reads the record of the
           project. This table shows the full path with the name of each setting.
         </p>
-        <table border="1" cellpadding="6" cellspacing="0">
-          <thead>
-            <tr>
-              <th>Step</th>
-              <th>What I say</th>
-              <th>The settings that it reads</th>
-              <th>The result</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>1. Take in a change</td>
-              <td>"Distill these notes"</td>
-              <td>
-                <code>work.incoming</code>: where the candidates are.
-                <code>state</code> is a file outside the repository.
-                <code>project</code> is a file in the repository that Git does
-                not track.
-              </td>
-              <td>Candidates on one page. No commit and no branch.</td>
-            </tr>
-            <tr>
-              <td>2. Change the specification</td>
-              <td>"Take in the candidate"</td>
-              <td>
-                <code>layout</code>: the form of the specification files, or
-                <code>none</code>. <code>work.decisions</code>: with
-                <code>none</code>, intake asks me and then changes the
-                specification. With <code>frozen</code>, intake changes no
-                specification. <code>control</code>: when it is on, a hook
-                refuses a direct edit of a specification file.
-              </td>
-              <td>One accepted change to the specification</td>
-            </tr>
-            <tr>
-              <td>3. Write the tasks</td>
-              <td>"Take in the candidate"</td>
-              <td>
-                <code>work.tracker</code>: task files or GitHub issues.
-                <code>work.tasks</code>: <code>md</code> or <code>json</code>.
-              </td>
-              <td>
-                The tasks of the goal, each with its scope, its dependencies and
-                its proof
-              </td>
-            </tr>
-            <tr>
-              <td>4. Start the goal</td>
-              <td>Nothing. The same skill starts the goal after I accept.</td>
-              <td>
-                <code>git.tier</code>: at tier 1 there is no goal branch.
-                <code>git.base</code>: the branch that the goal starts from.
-              </td>
-              <td>
-                The goal branch. Its first commit is the change to the
-                specification.
-              </td>
-            </tr>
-            <tr>
-              <td>5. Give the tasks to workers</td>
-              <td>"Implement the tasks"</td>
-              <td>
-                <code>git.slots</code>: how many workers run at the same time.
-                <code>git.large</code>: a worker gets only the folders of its
-                task.
-              </td>
-              <td>One worker in one slot for each ready task</td>
-            </tr>
-            <tr>
-              <td>6. Prove</td>
-              <td>Automatic, when a session stops</td>
-              <td>
-                <code>work.check</code>: the check command.
-                <code>work.env</code>: the variables that it needs.
-                <code>parts.check</code>: this control is on or off.
-              </td>
-              <td>A pass, or the agent goes back to work</td>
-            </tr>
-            <tr>
-              <td>7. Fold</td>
-              <td>Nothing. The orchestrator folds each finished task.</td>
-              <td>
-                The scope of the task. <code>layout</code> and
-                <code>work.decisions</code>: a task without the label for it
-                cannot change the specification.
-              </td>
-              <td>One commit for the task on the goal branch</td>
-            </tr>
-            <tr>
-              <td>8. Land</td>
-              <td>"Land the goal"</td>
-              <td>
-                <code>git.tier</code>: who lands and how.
-                <code>git.forge</code>: GitHub or a bare repository.
-                <code>git.mode</code>: which account writes to GitHub, or none.
-              </td>
-              <td>
-                Tier 1: the base branch moves and is pushed. Tier 2: I land.
-                Tier 3: one push and one draft pull request.
-              </td>
-            </tr>
-            <tr>
-              <td>9. Tidy</td>
-              <td>A timer, one time each day</td>
-              <td><code>git.keep</code>: the branches that must stay</td>
-              <td>The merged branches and the old worktrees are gone</td>
-            </tr>
-          </tbody>
-        </table>
-        <p>
-          Four more settings switch the parts of raspy on or off for one
-          project: <code>parts.git</code> for the rules of the tier,
-          <code>parts.check</code> for the check at a stop,
-          <code>parts.tree</code> for the page of the specification, and
-          <code>control</code> for the guard on the specification files.
-        </p>
-        <pre><code>Show the settings of this project</code></pre>
-        <pre><code>Set the check of this project to COMMAND, because REASON</code></pre>
-        <p>
-          The first prompt prints the record with the reason of each setting.
-          The second changes one setting. The agent runs the command, the
-          application asks me to confirm, and a new value with no reason is
-          refused.
-        </p>
+        <details>
+          <summary>The table: each step and the settings that it reads</summary>
+          <table border="1" cellpadding="6" cellspacing="0">
+            <thead>
+              <tr>
+                <th>Step</th>
+                <th>What I say</th>
+                <th>The settings that it reads</th>
+                <th>The result</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Take in a change</td>
+                <td>"Distill these notes"</td>
+                <td>
+                  <code>work.incoming</code>: where the candidates are.
+                  <code>state</code> is a file outside the repository.
+                  <code>project</code> is a file in the repository that Git does
+                  not track.
+                </td>
+                <td>Candidates on one page. No commit and no branch.</td>
+              </tr>
+              <tr>
+                <td>Change the specification</td>
+                <td>"Take in the candidate"</td>
+                <td>
+                  <code>layout</code>: the form of the specification files, or
+                  <code>none</code>. <code>work.decisions</code>: with
+                  <code>none</code>, intake asks me and then changes the
+                  specification. With <code>frozen</code>, intake changes no
+                  specification. <code>control</code>: when it is on, a hook
+                  refuses a direct edit of a specification file.
+                </td>
+                <td>One accepted change to the specification</td>
+              </tr>
+              <tr>
+                <td>Write the tasks</td>
+                <td>"Take in the candidate"</td>
+                <td>
+                  <code>work.tracker</code>: task files or GitHub issues.
+                  <code>work.tasks</code>: <code>md</code> or <code>json</code>.
+                </td>
+                <td>
+                  The tasks of the goal, each with its scope, its dependencies
+                  and its proof
+                </td>
+              </tr>
+              <tr>
+                <td>Start the goal</td>
+                <td>Nothing. The same skill starts the goal after I accept.</td>
+                <td>
+                  <code>git.tier</code>: at tier 1 there is no goal branch.
+                  <code>git.base</code>: the branch that the goal starts from.
+                </td>
+                <td>
+                  The goal branch. Its first commit is the change to the
+                  specification.
+                </td>
+              </tr>
+              <tr>
+                <td>Give the tasks to workers</td>
+                <td>"Implement the tasks"</td>
+                <td>
+                  <code>git.slots</code>: how many workers run at the same time.
+                  <code>git.large</code>: a worker gets only the folders of its
+                  task.
+                </td>
+                <td>One worker in one slot for each ready task</td>
+              </tr>
+              <tr>
+                <td>Prove</td>
+                <td>Automatic, when a session stops</td>
+                <td>
+                  <code>work.check</code>: the check command.
+                  <code>work.env</code>: the variables that it needs.
+                  <code>parts.check</code>: this control is on or off.
+                </td>
+                <td>A pass, or the agent goes back to work</td>
+              </tr>
+              <tr>
+                <td>Fold</td>
+                <td>Nothing. The orchestrator folds each finished task.</td>
+                <td>
+                  The scope of the task. <code>layout</code> and
+                  <code>work.decisions</code>: a task without the label for it
+                  cannot change the specification.
+                </td>
+                <td>One commit for the task on the goal branch</td>
+              </tr>
+              <tr>
+                <td>Land</td>
+                <td>"Land the goal"</td>
+                <td>
+                  <code>git.tier</code>: who lands and how.
+                  <code>git.forge</code>: GitHub or a bare repository.
+                  <code>git.mode</code>: which account writes to GitHub, or
+                  none.
+                </td>
+                <td>
+                  Tier 1: the base branch moves and is pushed. Tier 2: I land.
+                  Tier 3: one push and one draft pull request.
+                </td>
+              </tr>
+              <tr>
+                <td>Tidy</td>
+                <td>A timer, one time each day</td>
+                <td><code>git.keep</code>: the branches that must stay</td>
+                <td>The merged branches and the old worktrees are gone</td>
+              </tr>
+            </tbody>
+          </table>
+          <p>
+            Four more settings switch the parts of raspy on or off for one
+            project: <code>parts.git</code> for the rules of the tier,
+            <code>parts.check</code> for the check at a stop,
+            <code>parts.tree</code> for the page of the specification, and
+            <code>control</code> for the guard on the specification files.
+          </p>
+          <pre><code>Show the settings of this project</code></pre>
+          <pre><code>Set the check of this project to COMMAND, because REASON</code></pre>
+          <p>
+            The first prompt prints the record with the reason of each setting.
+            The second changes one setting. The agent runs the command, the
+            agent program asks me to confirm, and a new value with no reason is
+            refused.
+          </p>
+        </details>
 
         <h3>Where a task is, and its form</h3>
         <p>
@@ -1042,11 +1318,13 @@ Scope: src/ui/
 Depends on: none
 
 What to build, the acceptance criteria, and the sections of the specification that apply.</code></pre>
-        <p>
-          The JSON form has typed fields, and the check of the project refuses a
-          file that does not agree with the schema.
-        </p>
-        <pre><code>{
+        <details>
+          <summary>The second form: a task as JSON</summary>
+          <p>
+            The JSON form has typed fields, and the check of the project refuses
+            a file that does not agree with the schema.
+          </p>
+          <pre><code>{
   "schema": "raspy/task@1",
   "id": 12,
   "title": "Group the price lines by visit",
@@ -1062,50 +1340,51 @@ What to build, the acceptance criteria, and the sections of the specification th
   ],
   "created": "2026-11-12"
 }</code></pre>
-        <table border="1" cellpadding="6" cellspacing="0">
-          <thead>
-            <tr>
-              <th></th>
-              <th>Markdown</th>
-              <th>JSON</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>File</td>
-              <td><code>docs/tasks/N-NAME.md</code></td>
-              <td><code>docs/tasks/N.json</code></td>
-            </tr>
-            <tr>
-              <td>Fields</td>
-              <td>Four lines and free text</td>
-              <td>
-                Typed fields. Each acceptance item says how it is verified: by a
-                test, a command or a review.
-              </td>
-            </tr>
-            <tr>
-              <td>Who checks the form</td>
-              <td>The task command</td>
-              <td>
-                The task command, and the schema in the check of the project
-              </td>
-            </tr>
-            <tr>
-              <td>When it is done</td>
-              <td>The file moves to <code>docs/tasks/done/</code></td>
-              <td>
-                The file stays. A commit with the line
-                <code>Closes: #N</code> closes the task.
-              </td>
-            </tr>
-            <tr>
-              <td>Best for</td>
-              <td>A small project, and tasks that a person writes</td>
-              <td>A project with many tasks, and tasks that programs read</td>
-            </tr>
-          </tbody>
-        </table>
+          <table border="1" cellpadding="6" cellspacing="0">
+            <thead>
+              <tr>
+                <th></th>
+                <th>Markdown</th>
+                <th>JSON</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>File</td>
+                <td><code>docs/tasks/N-NAME.md</code></td>
+                <td><code>docs/tasks/N.json</code></td>
+              </tr>
+              <tr>
+                <td>Fields</td>
+                <td>Four lines and free text</td>
+                <td>
+                  Typed fields. Each acceptance item says how it is verified: by
+                  a test, a command or a review.
+                </td>
+              </tr>
+              <tr>
+                <td>Who checks the form</td>
+                <td>The task command</td>
+                <td>
+                  The task command, and the schema in the check of the project
+                </td>
+              </tr>
+              <tr>
+                <td>When it is done</td>
+                <td>The file moves to <code>docs/tasks/done/</code></td>
+                <td>
+                  The file stays. A commit with the line
+                  <code>Closes: #N</code> closes the task.
+                </td>
+              </tr>
+              <tr>
+                <td>Best for</td>
+                <td>A small project, and tasks that a person writes</td>
+                <td>A project with many tasks, and tasks that programs read</td>
+              </tr>
+            </tbody>
+          </table>
+        </details>
         <p>
           The two forms have the same two important fields. The scope names the
           paths that the task can change, and tasks that run at the same time
@@ -1124,7 +1403,7 @@ What to build, the acceptance criteria, and the sections of the specification th
       </section>
 
       <section id="pr">
-        <h2>7. The pull request is the product</h2>
+        <h2>8. The pull request is the product</h2>
         <p>
           Agents write code faster than a person can read it. So the slowest
           step is not the code. It is the review. I do not count the lines that
@@ -1177,7 +1456,7 @@ What to build, the acceptance criteria, and the sections of the specification th
       </section>
 
       <section id="start">
-        <h2>8. The first steps without my tools</h2>
+        <h2>9. The first steps without my tools</h2>
         <p>
           You do not need my tools to use the method. These six steps use only
           Git and one agent program. You type no command. Each block shows what
