@@ -13,8 +13,8 @@
 
 <header>
 <h1>How I work with AI agents</h1>
-<p>I write software with AI agents. This post explains my method from the beginning: what an agent is, how I control it, and how I run more than one at a time. You need to know Git and how to use a terminal. You do not need to know AI.</p>
-<p>The parts that I can share are public. <a href="#links">Part 13</a> has the links and the install steps.</p>
+<p>I write software with AI agents. This post explains my method from the beginning: what an agent is, how I control it, how I run more than one at a time, and how the work becomes a pull request that a person can review quickly. You need to know Git and how to use a terminal. You do not need to know AI.</p>
+<p>The parts that I can share are public. <a href="#links">Part 14</a> has the links and the install steps.</p>
 </header>
 
 <nav>
@@ -30,6 +30,7 @@
 <li><a href="#server">One server</a></li>
 <li><a href="#path">Follow one prompt</a></li>
 <li><a href="#many">From one agent to many</a></li>
+<li><a href="#pr">One goal, one pull request</a></li>
 <li><a href="#local">Local models</a></li>
 <li><a href="#start">Where to start</a></li>
 <li><a href="#links">Use my setup: links and install steps</a></li>
@@ -205,7 +206,9 @@
 <p>Finds what the change can break outside the diff.</p>
 </li>
 <li>
-<p>Land the goal. I run this step myself in a terminal. The command refuses to run for an agent.</p>
+<p>Land the goal.</p>
+<pre><code>/land</code></pre>
+<p>Shows what lands and runs the land command. Claude Code asks me first, and nothing lands without my yes. In a session that cannot ask me, the command refuses to run.</p>
 </li>
 </ol>
 <p>Some of these skills are my own. The engineering skills are adapted from two public sets: pstack, which Lauren Tan wrote for Cursor, and the skills of Matt Pocock. All of them are in raspy. The names are not important. What matters is one small skill for each moment, and a clear way to start it.</p>
@@ -325,7 +328,7 @@
 
 <section id="path">
 <h2>9. Follow one prompt</h2>
-<p>A prompt can come from many entry points. I type it in a desktop application, in a terminal or in an editor. A program can give it to a headless worker, a lead can give it to a seat of a rig, and a timer can give it to an agent on a schedule. Each of these reaches an agent program on the server, and from there the path is the same.</p>
+<p>A prompt can come from many entry points. I type it in a desktop application, in a terminal or in an editor. A program can give it to a headless worker, and a timer can give it to an agent on a schedule. Each of these reaches an agent program on the server, and from there the path is the same.</p>
 <ol>
 <li>The prompt reaches an agent program on the server.</li>
 <li>The agent program loads the entry file: the standing text of each session.</li>
@@ -371,7 +374,7 @@
 </tbody>
 </table>
 
-<h3>Four levels</h3>
+<h3>Three levels</h3>
 <p>Go to the next level only when the current one works for you.</p>
 <ol>
 <li>
@@ -386,9 +389,6 @@
 </li>
 <li>
 <p>Several workers on one goal, each in its own worktree. The next two sections show my commands for this level: the loop, and the forge for a goal with many tasks.</p>
-</li>
-<li>
-<p>A team that stays for the whole goal: a rig. A section below explains it.</p>
 </li>
 </ol>
 
@@ -418,7 +418,7 @@
 <li>
 <p>Land the goal.</p>
 <pre><code>raspy-implement land OWNER/REPO</code></pre>
-<p>Puts the goal branch into the main branch as the tier says. I run this command in a terminal. It refuses to run for an agent.</p>
+<p>Puts the goal branch into the main branch as the tier says, and runs the full check one time. Above tier 1, the land is my decision. I run the command in a terminal, or an agent runs it in Claude Code and the application asks me first. In a session that cannot ask me, the command refuses to run.</p>
 </li>
 </ol>
 <h3>The forge: one full check for a batch of tasks</h3>
@@ -467,106 +467,67 @@
 </li>
 </ol>
 <p>The last step does not change: I land the goal with <code>raspy-implement land</code>.</p>
-<p>The forge is only files, Git and shell commands, so it can use any kind of worker: a headless run of Claude Code or Pi, a run of Codex, or a seat of a rig. The orchestrator is the only agent session that stays for the whole goal. It writes its state to files, and it hands its work to a new session when its context is half full.</p>
+<p>The forge is only files, Git and shell commands, so it can use any kind of worker: a headless run of Claude Code or Pi, or a run of Codex. The orchestrator is the only agent session that stays for the whole goal. It writes its state to files, and it hands its work to a new session when its context is half full.</p>
 <p>The forge needs proof, like every other part of the method. If a project has no full check, the forge stacks the batch and folds nothing. Use the forge for a goal with many tasks that change different paths. For a small goal, the loop is enough.</p>
 
-<h3>Rigs: teams that stay for the whole goal</h3>
-<p>A loop worker exists for one task. It starts, does the task and stops, and it remembers nothing. This works for a list of small tasks that do not depend on each other. It does not work when task 7 needs what the worker on task 3 learned.</p>
-<p>A rig is the alternative: a team of agent sessions that stay open for the whole goal, for hours or for days. Each session is a seat, with a role, a stable address and a record of its tasks. You talk to one seat, the lead, about the result that you want. The lead divides the work, gives it to the worker seats, and brings you the results and the decisions that only you can make.</p>
-<p>The name comes from the tool that I use, OpenRig, which is open source. An agent program wraps a model. A rig wraps agent programs: seats with Claude Code and seats with Codex can be in the same team. You define the team in one YAML file and start it with one command.</p>
-<p>What matters most is where the state is kept. A program outside the agents keeps the tasks, the messages and the state of each seat in a database, not in the context of an agent. So a rig survives a disconnect and a restart. You can stop a rig with a snapshot today and continue the same sessions next week.</p>
-<p>My usual rig has three kinds of seat:</p>
-<table border="1" cellpadding="6" cellspacing="0">
-<thead>
-<tr><th>Seat</th><th>What it does</th><th>Why</th></tr>
-</thead>
-<tbody>
-<tr><td>Lead</td><td>Holds the goal, talks to me and directs the other seats. It does not write code.</td><td>One conversation for me, and one place that knows the full state of the goal</td></tr>
-<tr><td>Worker</td><td>Writes the code of one task at a time, in its own worktree on its own branch</td><td>Isolation: only a worker writes in the project</td></tr>
-<tr><td>Reviewer</td><td>Reviews each finished task. It uses a model from a different provider than the workers do.</td><td>A different model is less likely to make the same mistakes</td></tr>
-</tbody>
-</table>
-<p>The difference between a loop worker and a seat of a rig:</p>
-<table border="1" cellpadding="6" cellspacing="0">
-<thead>
-<tr><th></th><th>Loop worker</th><th>Seat of a rig</th></tr>
-</thead>
-<tbody>
-<tr><td>How long it runs</td><td>One task</td><td>The whole goal</td></tr>
-<tr><td>What it remembers</td><td>Nothing. It reads its brief.</td><td>Its conversation, and the tasks and messages that the rig keeps</td></tr>
-<tr><td>Who directs it</td><td>A program</td><td>An agent, the lead</td></tr>
-<tr><td>Review</td><td>The check</td><td>The check, and a reviewer on a different model</td></tr>
-<tr><td>Who you talk to</td><td>Nobody. You read results.</td><td>The lead</td></tr>
-<tr><td>Cost</td><td>Tokens only while the task runs</td><td>Higher. Each seat keeps a context open.</td></tr>
-</tbody>
-</table>
-<p>Set up a rig when the goal is large and its tasks depend on each other. A rig also fits a long-term project: the same team, at the same addresses, starts the next goal with what it learned from the last one.</p>
-<p>Do not set up a rig for a small goal. One session or the loop is cheaper. A rig has three costs. Each seat uses tokens while it is open. The permission questions of each seat come to you. And a long session fills its context, which breaks the rule "one task in one session". A rig solves this last problem with a handover: a seat with a full context gives its state to a new seat, and the records outside the agents keep the facts.</p>
-<p>These are the commands of OpenRig for the life of one rig:</p>
-<ol>
-<li>
-<p>Start the team in a repository.</p>
-<pre><code>rig up SPEC --cwd .</code></pre>
-<p>Starts each seat of the spec in its own terminal session. Add <code>--plan</code> to see what the command would start.</p>
-</li>
-<li>
-<p>Give the lead a result that you want.</p>
-<pre><code>rig send SEAT@RIG 'TEXT'</code></pre>
-<p>Sends your text to one seat by its address. Tell the seat to record the task in the queue of the rig, so that you can read its state later.</p>
-</li>
-<li>
-<p>See the state.</p>
-<pre><code>rig ps --nodes</code></pre>
-<p>Prints each seat and its state, and shows which seats need you.</p>
-</li>
-<li>
-<p>Stop the team and keep its state.</p>
-<pre><code>rig down RIG --snapshot</code></pre>
-<p>Stops each seat and keeps a snapshot. A later <code>rig up</code> with the name of the rig continues from it.</p>
-</li>
-</ol>
-<p>The control of part 7 applies to each seat. A seat is an agent session, so the hooks of its agent program and the Git hooks apply to it as they do at any other entry point.</p>
-
-<h3>What OpenRig adds to a group of sessions</h3>
-<p>A seat is an ordinary session of Claude Code, Codex or Pi in a terminal. OpenRig is a small program that runs beside the seats and keeps their state. In addition to the spec, the addresses and the snapshot, it has these parts:</p>
-<table border="1" cellpadding="6" cellspacing="0">
-<thead>
-<tr><th>Part</th><th>What it does</th><th>Command</th></tr>
-</thead>
-<tbody>
-<tr><td>Queue</td><td>The tasks that each seat owns, with the state of each task. It is the memory of the team outside the agents.</td><td><code>rig queue</code></td></tr>
-<tr><td>Watchdog</td><td>A scheduler. It wakes a seat at a set time, when work waits, or when a context is almost full.</td><td><code>rig watchdog</code></td></tr>
-<tr><td>Transcripts</td><td>The record of each seat. You can ask one question across all of them.</td><td><code>rig ask</code></td></tr>
-<tr><td>Usage</td><td>The tokens that each seat uses over time</td><td><code>rig usage</code></td></tr>
-<tr><td>Screen</td><td>One view of each team, each seat and its state</td><td><code>rig tui</code></td></tr>
-</tbody>
-</table>
-
-<p>A team is not fixed. While the rig runs, you can add seats (<code>rig grow</code>), remove a seat (<code>rig remove</code>) or replace a seat that has a full context (<code>rig handover</code>). The other seats continue. The queue keeps the tasks, so a task does not disappear with its seat. You can match the size of the team to the work.</p>
-
-<h3>An example: a standing rig for the bugs of a live service</h3>
-<p>Imagine a service in production. Real users depend on it, and it connects to several outside systems. It has a specification, a check and CI, and a merge into the main branch deploys it.</p>
-<p>The work on such a service is not one goal with a list of tasks. It is a stream of failures that you cannot predict: a CI run fails, a log shows a failed operation, a person files an issue. The loop cannot take this work, because it needs a list of ready tasks before it starts. One session can take one bug, but it forgets what it learned when it ends. A rig stays with the project and handles each failure as it comes.</p>
-<table border="1" cellpadding="6" cellspacing="0">
-<thead>
-<tr><th>Seat</th><th>What starts it</th><th>What it does</th></tr>
-</thead>
-<tbody>
-<tr><td>Watch</td><td>A failed CI run, a new issue with a bug label, or an error in the log of the test deployment</td><td>Finds the cause and writes a test that fails for that cause</td></tr>
-<tr><td>Worker</td><td>A task from the watch seat</td><td>In its own worktree, changes the code until the new test and the full check pass. Opens one draft pull request.</td></tr>
-<tr><td>Reviewer, on a model from a different provider</td><td>A finished task</td><td>Reads the change against the specification, for example the rule that an outside effect happens at most once</td></tr>
-<tr><td>Lead</td><td>You, or a result from a seat</td><td>Keeps the queue and brings you a short result: bugs found, pull requests ready, decisions for you</td></tr>
-</tbody>
-</table>
-<p>The seats must stay open, because most of the value is in what the watch seat learns. After some weeks, it knows which failures come from a slow outside system and which are real bugs. A new agent for each failure starts from zero every time.</p>
-<p>CI finds a failure but does not fix it. The rig does the work in between: it reproduces the failure, finds the cause, fixes it, reviews the fix and proposes it. You are still the last step. The rig does not merge, does not deploy and does not read production data.</p>
-<p>A rig is only as good as its proof. This works when the project has a check that proves a fix, and a specification to judge the change against. Without these, a rig makes fixes that nobody can verify. And if the service has only one bug each week, do not use a rig. It is cheaper to let a failed CI run start one headless agent.</p>
+<h3>Several sessions at the same time</h3>
+<p>The workers of the loop and the forge exist for one task. They start, do the task and stop. I do not keep a standing team of agents that stays open for days. I used a tool for such teams, and I stopped. A standing team has three costs: each open agent uses tokens, the questions of each agent come to me, and a long session fills its context. Short workers and one orchestrator have none of these costs, and the task files and the goal branch keep the state.</p>
+<p>I do work in more than one interactive session at a time, for example one for each project. These sessions follow three rules:</p>
+<ul>
+<li><strong>Claim before work.</strong> A session that will change files tells each other session in the same repository its goal and its paths.</li>
+<li><strong>Report after work.</strong> A session sends a result only to a session whose work changes because of it.</li>
+<li><strong>No status messages.</strong> A fact that later sessions need goes into the memory of the project, not into a message.</li>
+</ul>
+<p>A session does not read the transcript of a different session, and it does not write in its worktree. It verifies a report before it relies on it.</p>
 
 <p>At any level, four numbers tell me if the system is healthy: how many tasks pass their check on the first attempt, how many tokens one task uses, how long a task waits for me, and how often I must correct a result.</p>
 </section>
 
+<section id="pr">
+<h2>11. One goal, one pull request</h2>
+<p>The product of all this work is a pull request. Agents write code faster than a person can read it, so the review is the slowest step. I do not count the lines that the agents write. I count the time that a reviewer needs to accept the result.</p>
+<p>A pull request is fast to review when it has these properties. A tool gives each property, so no agent has to remember it.</p>
+<table border="1" cellpadding="6" cellspacing="0">
+<thead>
+<tr><th>Property</th><th>Why it helps the reviewer</th><th>What gives it</th></tr>
+</thead>
+<tbody>
+<tr><td>One purpose</td><td>The reviewer keeps one idea in mind</td><td>One goal is one branch, one logical change and one pull request</td></tr>
+<tr><td>The intent comes first</td><td>The reviewer knows what "correct" means before the code starts</td><td>The specification change is the first commit of the goal branch</td></tr>
+<tr><td>One commit for each task</td><td>The reviewer can read the change task by task</td><td>The fold makes one squash commit for each task. The many small commits of a worker do not reach the pull request.</td></tr>
+<tr><td>Nothing outside the scope</td><td>An unexpected change costs the most review time</td><td>Each task names its paths. The fold refuses a file outside them, and it refuses a change to the specification by a task without the label for it.</td></tr>
+<tr><td>Proof before the review</td><td>A person must not find what a test can find</td><td>The full check runs one time at the land. Before that, <code>/blast-radius</code> looks for effects outside the diff, and <code>/interrogate</code> asks models from different providers for faults.</td></tr>
+<tr><td>One clear description</td><td>The reviewer does not have to read a thread</td><td>The land writes one description that lists each task that the pull request closes. A later change goes into the description, not into a new comment.</td></tr>
+<tr><td>A stable history</td><td>A commit that the reviewer has read does not change</td><td>The Git hooks refuse a force push. No agent amends or rebases.</td></tr>
+</tbody>
+</table>
+<p>These are the steps for a repository with protected branches, which is tier 3:</p>
+<ol>
+<li>
+<p>Review the goal branch before any other person reads it.</p>
+<pre><code>/blast-radius</code></pre>
+<p>Finds what the change can break outside the diff. A fault that I find here costs minutes. The same fault in a review costs a day.</p>
+</li>
+<li>
+<p>Land the goal.</p>
+<pre><code>raspy-implement land OWNER/REPO</code></pre>
+<p>Runs the full check one time, pushes the goal branch one time and opens one draft pull request.</p>
+</li>
+<li>
+<p>Read the diff of the pull request, mark it as ready and merge it. This step is mine. No agent merges.</p>
+</li>
+<li>
+<p>Close the goal.</p>
+<pre><code>raspy-implement finish OWNER/REPO PR</code></pre>
+<p>Closes the tasks that the pull request held and removes the goal branch.</p>
+</li>
+</ol>
+<p>The agents use GitHub as little as possible: one push and one pull request for each goal. They do not ask for the state of CI again and again, and they post no status comments.</p>
+<p>The size of the pull request is decided at the start, not at the end. If the diff of a goal is too large to read in one sitting, the goal was too large. I divide it into two goals when I write the tasks, not when the review starts.</p>
+</section>
+
 <section id="local">
-<h2>11. Local models</h2>
+<h2>12. Local models</h2>
 <p>Most agent work uses models through an API. You can also run a model on your own machine. You pay nothing for each token, and no data leaves the machine. The limit is memory, so a local model is much smaller and weaker than a large hosted one. I use one for small work and to learn how models run.</p>
 <dl>
 <dt>Parameters</dt>
@@ -596,7 +557,7 @@
 </section>
 
 <section id="start">
-<h2>12. Where to start</h2>
+<h2>13. Where to start</h2>
 <p>You do not need my tools to use the method. These steps use only Git and one agent program.</p>
 <ol>
 <li>
@@ -630,24 +591,23 @@
 </section>
 
 <section id="links">
-<h2>13. Use my setup: links and install steps</h2>
+<h2>14. Use my setup: links and install steps</h2>
 <p>You do not need my machine to use my tools. The parts in this table are public. Each link goes to the source. If this page and a README there do not agree, the README is correct.</p>
 <table border="1" cellpadding="6" cellspacing="0">
 <thead>
 <tr><th>Part</th><th>Link</th><th>What you get</th><th>Explained in</th></tr>
 </thead>
 <tbody>
-<tr><td>My plugins</td><td><a href="https://github.com/raulduk3/raspy">github.com/raulduk3/raspy</a></td><td>A marketplace with six plugins for Claude Code, Codex and Pi. MIT license.</td><td>Parts 5 to 7 and 10</td></tr>
+<tr><td>My plugins</td><td><a href="https://github.com/raulduk3/raspy">github.com/raulduk3/raspy</a></td><td>A marketplace with six plugins for Claude Code, Codex, Pi and Antigravity. MIT license.</td><td>Parts 5 to 7, 10 and 11</td></tr>
 <tr><td>Plugin <code>spec</code></td><td><a href="https://github.com/raulduk3/raspy/tree/main/plugins/spec">plugins/spec</a></td><td>The specification tree, the command <code>raspy-spec</code>, and the skills <code>grill</code>, <code>intake</code>, <code>distill</code> and <code>spec-lint</code></td><td>Part 6</td></tr>
 <tr><td>Plugin <code>rules</code></td><td><a href="https://github.com/raulduk3/raspy/tree/main/plugins/rules">plugins/rules</a></td><td>The repository tiers, the shell guard, the Git hooks, the check at the end of a session, the commands <code>raspy-project</code> and <code>ai-guardrails</code>, and the skill <code>develop</code>, which is a general version of my entry file</td><td>Part 7</td></tr>
 <tr><td>Plugin <code>sessions</code></td><td><a href="https://github.com/raulduk3/raspy/tree/main/plugins/sessions">plugins/sessions</a></td><td>One title format and one index for the sessions of all agent programs, the usage of each account, and the skill <code>development-workspace</code></td><td>Part 8</td></tr>
-<tr><td>Plugin <code>implement</code></td><td><a href="https://github.com/raulduk3/raspy/tree/main/plugins/implement">plugins/implement</a></td><td>The loop and the forge: <code>raspy-implement</code>, <code>raspy-forge</code>, task files, and the skills <code>implement</code>, <code>new-repo</code>, <code>adopt-repo</code> and <code>setup-rig</code></td><td>Part 10</td></tr>
+<tr><td>Plugin <code>implement</code></td><td><a href="https://github.com/raulduk3/raspy/tree/main/plugins/implement">plugins/implement</a></td><td>The loop and the forge: <code>raspy-implement</code>, <code>raspy-forge</code>, task files, and the skills <code>implement</code>, <code>land</code>, <code>new-repo</code> and <code>adopt-repo</code></td><td>Parts 10 and 11</td></tr>
 <tr><td>Plugin <code>method</code></td><td><a href="https://github.com/raulduk3/raspy/tree/main/plugins/method">plugins/method</a></td><td>The 34 engineering skills. Part 5 names some of them: <code>raspy</code>, <code>architect</code>, <code>arena</code>, <code>how</code>, <code>why</code>, <code>teach</code>, <code>interrogate</code>, <code>blast-radius</code>, <code>tdd</code>, <code>unslop</code>, <code>reflect</code> and <code>principles</code>, which holds 24 principles in one file. A table in the plugin gives the source of each.</td><td>Part 5</td></tr>
 <tr><td>Plugin <code>calc</code></td><td><a href="https://github.com/raulduk3/raspy/tree/main/plugins/calc">plugins/calc</a></td><td>The command <code>raspy-calc</code>: exact arithmetic with a signed receipt, so the model does not have to calculate</td><td>Not in this post</td></tr>
 <tr><td>The source of the engineering skills</td><td><a href="https://github.com/cursor/plugins/tree/main/pstack">github.com/cursor/plugins, folder pstack</a></td><td>pstack, which Lauren Tan wrote for Cursor. MIT license. Her main skill is called <code>poteto-mode</code>. My adapted version in raspy is called <code>/raspy</code>.</td><td>Part 5</td></tr>
 <tr><td>The second source of the engineering skills</td><td><a href="https://github.com/mattpocock/skills">github.com/mattpocock/skills</a></td><td>The skills of Matt Pocock. MIT license. Parts of them are in my skills <code>grill</code>, <code>intake</code>, <code>interrogate</code>, <code>teach</code> and <code>perfect-docs</code>.</td><td>Part 5</td></tr>
-<tr><td>Rigs</td><td><a href="https://github.com/mvschwarz/openrig">github.com/mvschwarz/openrig</a>, and <a href="https://openrig.dev/docs/getting-started">its first steps</a></td><td>OpenRig: the command <code>rig</code> and the skills for teams of agents</td><td>Part 10</td></tr>
-<tr><td>Local models</td><td><a href="https://github.com/ggml-org/llama.cpp">github.com/ggml-org/llama.cpp</a></td><td>The program that runs a model on your own machine</td><td>Part 11</td></tr>
+<tr><td>Local models</td><td><a href="https://github.com/ggml-org/llama.cpp">github.com/ggml-org/llama.cpp</a></td><td>The program that runs a model on your own machine</td><td>Part 12</td></tr>
 <tr><td>My dotfiles</td><td><a href="https://github.com/raulduk3/raulduk3">github.com/raulduk3/raulduk3</a></td><td>My zsh and Neovim settings</td><td>Not in this post</td></tr>
 <tr><td>The documentation of Claude Code</td><td><a href="https://code.claude.com/docs/en/skills">skills</a>, <a href="https://code.claude.com/docs/en/plugins">plugins</a>, <a href="https://code.claude.com/docs/en/plugin-marketplaces">marketplaces</a>, <a href="https://code.claude.com/docs/en/hooks">hooks</a></td><td>The rules for each part that this post names</td><td>Parts 5 and 7</td></tr>
 </tbody>
@@ -682,7 +642,7 @@
 /plugin install implement@raspy
 /plugin install method@raspy
 /plugin install calc@raspy</code></pre>
-<p><code>sessions</code> gives the titles and the index. <code>implement</code> gives <code>raspy-implement</code>. <code>method</code> gives the engineering skills, with <code>/raspy</code> as the place to start. <code>calc</code> gives <code>raspy-calc</code>.</p>
+<p><code>sessions</code> gives the titles and the index. <code>implement</code> gives <code>raspy-implement</code> and <code>raspy-forge</code>. <code>method</code> gives the engineering skills, with <code>/raspy</code> as the place to start. <code>calc</code> gives <code>raspy-calc</code>.</p>
 </li>
 </ol>
 <p>Two notes from the README. Claude Code copies an installed plugin into its own cache folder. The plugins find each other through the variable <code>RASPY_HOME</code>, so set it to a clone of the repository when a command of one plugin must use a different plugin. Also, the hooks must come from only one place on each machine. If a settings file already holds the raspy hooks, it sets the variable <code>RASPY_HOOKS=settings</code>. The hooks of the plugins then do nothing, so no hook runs twice.</p>
