@@ -25,7 +25,7 @@
         </p>
         <p>
           You need to know Git and how to use a terminal. You do not need to
-          know AI. The book has seven short chapters.
+          know AI. The book has eight short chapters.
         </p>
       </header>
 
@@ -36,9 +36,10 @@
           <li><a href="#agent">What an agent is</a></li>
           <li><a href="#doors">The many doors</a></li>
           <li><a href="#raspy">Why I wrote raspy</a></li>
+          <li><a href="#project">Start a project, or join one in motion</a></li>
           <li><a href="#goal">One goal, from an idea to the main branch</a></li>
           <li><a href="#pr">The pull request is the product</a></li>
-          <li><a href="#start">Where to start</a></li>
+          <li><a href="#start">The first steps without my tools</a></li>
         </ol>
       </nav>
 
@@ -463,8 +464,175 @@
         </p>
       </section>
 
+      <section id="project">
+        <h2>5. Start a project, or join one in motion</h2>
+        <p>
+          All work starts in one of three situations. The first minutes are
+          different in each one, and most damage by agents happens in those
+          minutes.
+        </p>
+        <table border="1" cellpadding="6" cellspacing="0">
+          <thead>
+            <tr>
+              <th>Situation</th>
+              <th>The risk</th>
+              <th>What I start</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>A new project from zero</td>
+              <td>
+                The project grows with no specification and no check, and it is
+                hard to add them later
+              </td>
+              <td><code>/new-repo</code></td>
+            </tr>
+            <tr>
+              <td>A project that exists, and that my tools do not know</td>
+              <td>The agent guesses the rules of the project</td>
+              <td><code>/adopt-repo</code></td>
+            </tr>
+            <tr>
+              <td>
+                A project in full motion, with other people or other agents at
+                work
+              </td>
+              <td>The agent writes over work that is not finished</td>
+              <td>Read first, then one small change</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>A new project from zero</h3>
+        <p>
+          A new project gets its proof and its limits before it gets its first
+          line of code.
+        </p>
+        <ol>
+          <li>
+            <p>Make the repository.</p>
+            <pre><code>/new-repo</code></pre>
+            <p>
+              Asks only three things: the folder, if the project is personal or
+              professional, and if it needs GitHub now. Then it makes the
+              repository from a template: the instruction files for agents, an
+              empty specification, a folder for tasks and a check script. It
+              writes the tier, makes the first commit and registers the project.
+              It writes no code, because the template fits each language.
+            </p>
+          </li>
+          <li>
+            <p>Give it the goal in plain words.</p>
+            <pre><code>/intake</code></pre>
+            <p>
+              Asks me each open question and writes the first requirements after
+              I accept them. Then it writes the first tasks. The first task
+              usually adds the skeleton of the language and the real check
+              command.
+            </p>
+          </li>
+          <li>
+            <p>Build the tasks, as chapter 6 shows.</p>
+          </li>
+        </ol>
+        <p>
+          This costs approximately ten minutes more than a first prompt in an
+          empty folder. For a game that I make for one evening, I do not do it.
+          For software that must last, I always do it, because each later step
+          depends on the specification and the check.
+        </p>
+
+        <h3>A project that exists</h3>
+        <p>
+          An old project has its rules in many places: a README, a CI file, the
+          habits of its people. An agent that guesses them gets some of them
+          wrong. So the first step only reads.
+        </p>
+        <ol>
+          <li>
+            <p>Examine the repository.</p>
+            <pre><code>/adopt-repo</code></pre>
+            <p>
+              Writes no file in the repository. It finds the languages, the
+              build files, the commands that can be the check, the branches that
+              are not merged and the worktrees. It runs each candidate for the
+              check one time, so I see a command that passes. It reports a
+              possible secret only as a file and a line.
+            </p>
+          </li>
+          <li>
+            <p>
+              Read one page and answer the open questions. The page has one row
+              for each setting, with its value and its reason. A setting with no
+              fact is a question for me, not a guess. The most important answers
+              are the tier and the check command.
+            </p>
+          </li>
+          <li>
+            <p>
+              Accept three writes, one at a time: the project record, the first
+              specification and the instruction file. I can stop after each one.
+              The record changes no file of the repository. The other two go on
+              a branch that I land.
+            </p>
+          </li>
+        </ol>
+        <p>
+          If the repository belongs to other people, it gets no file from me.
+          Its record and its specification stay in a folder beside it, and my
+          rules apply only to my own agents.
+        </p>
+
+        <h3>A project in full motion</h3>
+        <p>
+          Here other people merge each day, or other agent sessions work at this
+          moment. The code is not the problem. The work in progress is. These
+          are my rules for the first hour:
+        </p>
+        <ol>
+          <li>
+            <strong>Read before you write.</strong> The agent reads the
+            instruction files of the repository, the current branch and the list
+            of worktrees. It makes no checkout to read code. It reads a commit
+            directly.
+          </li>
+          <li>
+            <strong>Find who works there.</strong> The session index shows each
+            live session in the project, and one command shows the open goal and
+            its workers. A session can read the worktree of a different session.
+            It never writes in it, and it never deletes its branch. The guard
+            refuses these commands.
+          </li>
+          <li>
+            <strong>Run the check one time before the first change.</strong>
+            Then I know the state that I started from. If the check fails before
+            my change, that is the first fact to report.
+          </li>
+          <li>
+            <strong>Use the strict rules when the rules are not known.</strong>
+            A repository with no record gets the rules of company code: one
+            branch for the goal, one push, one draft pull request, and a person
+            merges.
+          </li>
+          <li>
+            <strong>Make the first change small.</strong>
+            <code>/how X</code> explains how a part works and where new code
+            must go. <code>/raspy X</code> then makes one change in small
+            verified steps. A small first pull request shows me how the team
+            reviews.
+          </li>
+        </ol>
+        <p>
+          To continue my own work from an earlier day, I do not start with a new
+          prompt. The session index finds the session and its handoff, with the
+          branch, the verified progress and the next step. A new session reads
+          that record, because it has no memory of the old one.
+        </p>
+      </section>
+
       <section id="goal">
-        <h2>5. One goal, from an idea to the main branch</h2>
+        <h2>6. One goal, from an idea to the main branch</h2>
         <p>
           This chapter follows one goal through the method. One idea makes it
           efficient: each kind of work goes to the cheapest thing that can do
@@ -612,7 +780,7 @@
       </section>
 
       <section id="pr">
-        <h2>6. The pull request is the product</h2>
+        <h2>7. The pull request is the product</h2>
         <p>
           Agents write code faster than a person can read it. So the slowest
           step is not the code. It is the review. I do not count the lines that
@@ -665,7 +833,7 @@
       </section>
 
       <section id="start">
-        <h2>7. Where to start</h2>
+        <h2>8. The first steps without my tools</h2>
         <p>
           You do not need my tools to use the method. These six steps use only
           Git and one agent program.
