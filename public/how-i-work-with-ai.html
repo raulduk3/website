@@ -1,659 +1,538 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<title>How I work with AI agents</title>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="author" content="Richard Álvarez">
-<meta name="description" content="How I write software with AI agents: small tasks, a check for each result, and limits in code. With links to my public tools.">
-<link rel="canonical" href="https://richardalvarez.info/how-i-work-with-ai">
-</head>
-<body>
-<article>
+  <head>
+    <meta charset="utf-8" />
+    <title>How I work with AI agents</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="author" content="Richard Álvarez" />
+    <meta
+      name="description"
+      content="A short book about software engineering with AI agents: why a prompt is not enough, and the tools that I wrote to go from vibe coding to engineering."
+    />
+    <link
+      rel="canonical"
+      href="https://richardalvarez.info/how-i-work-with-ai"
+    />
+  </head>
+  <body>
+    <article>
+      <header>
+        <h1>How I work with AI agents</h1>
+        <p>
+          This is a short book about software engineering with AI agents. It
+          explains why a prompt alone is not enough, and what I built so that my
+          work is engineering and not vibe coding.
+        </p>
+        <p>
+          You need to know Git and how to use a terminal. You do not need to
+          know AI. The book has seven short chapters. You can read it in fifteen
+          minutes.
+        </p>
+      </header>
 
-<header>
-<h1>How I work with AI agents</h1>
-<p>I write software with AI agents. This post explains my method from the beginning: what an agent is, how I control it, how I run more than one at a time, and how the work becomes a pull request that a person can review quickly. You need to know Git and how to use a terminal. You do not need to know AI.</p>
-<p>The parts that I can share are public. <a href="#links">Part 14</a> has the links and the install steps.</p>
-</header>
+      <nav>
+        <h2>Contents</h2>
+        <ol>
+          <li><a href="#vibe">Vibe coding, and where it stops</a></li>
+          <li><a href="#agent">What an agent is</a></li>
+          <li><a href="#doors">The many doors</a></li>
+          <li><a href="#raspy">Why I wrote raspy</a></li>
+          <li><a href="#goal">One goal, from an idea to the main branch</a></li>
+          <li><a href="#pr">The pull request is the product</a></li>
+          <li><a href="#start">Where to start</a></li>
+        </ol>
+      </nav>
 
-<nav>
-<h2>Contents</h2>
-<ol>
-<li><a href="#idea">The idea</a></li>
-<li><a href="#words">The words</a></li>
-<li><a href="#call">What you can set on a model</a></li>
-<li><a href="#context">Context first</a></li>
-<li><a href="#skills">Skills and plugins</a></li>
-<li><a href="#spec">Specification, tasks and the check</a></li>
-<li><a href="#control">Control in code</a></li>
-<li><a href="#server">One server</a></li>
-<li><a href="#path">Follow one prompt</a></li>
-<li><a href="#many">From one agent to many</a></li>
-<li><a href="#pr">One goal, one pull request</a></li>
-<li><a href="#local">Local models</a></li>
-<li><a href="#start">Where to start</a></li>
-<li><a href="#links">Use my setup: links and install steps</a></li>
-</ol>
-</nav>
+      <section id="vibe">
+        <h2>1. Vibe coding, and where it stops</h2>
+        <p>
+          Vibe coding is simple. You tell an AI agent what you want. The agent
+          writes the code. You run it, and you tell the agent what looks wrong.
+          You do not read the code.
+        </p>
+        <p>
+          It works. For a small game, a prototype or a script that you use one
+          time, it is the fastest way that I know to make software. I still do
+          it.
+        </p>
+        <p>It stops when the software must last. Then four things go wrong:</p>
+        <ul>
+          <li>
+            <strong>The agent says "done" when the work is wrong.</strong> It
+            does not lie. It predicts the text that usually follows work, and
+            that text is "done".
+          </li>
+          <li>
+            <strong>A long conversation loses its start.</strong> An agent can
+            read only a limited quantity of text. When the conversation gets too
+            long, a summary replaces the old part, and detail is lost.
+          </li>
+          <li>
+            <strong>The agent changes more than you asked.</strong> You find the
+            other changes later, when something else breaks.
+          </li>
+          <li>
+            <strong>Nobody knows what the software must do.</strong> The only
+            requirements were in a conversation, and the conversation is gone.
+          </li>
+        </ul>
+        <p>
+          A better model does not correct these problems, and a better prompt
+          does not correct them. Vibe coding has no proof and no limits.
+          Engineering with agents is the same fast work with proof and limits
+          added. The rest of this book shows how I add them.
+        </p>
+      </section>
 
-<section id="idea">
-<h2>1. The idea</h2>
-<p>A language model predicts text. That is the only thing it does. An agent is a model in a loop with tools: it decides, calls a tool (read a file, run a command), reads the result and decides again, until the task is done. This loop is what lets a text predictor change a repository.</p>
-<p>An agent is fast, and it is wrong often enough to matter. It can also say "done" when the work is wrong. So I do not take an agent at its word, and I do not try to make it safe with a better prompt. I put ordinary code around it. A program reads each command before it runs. A test suite checks the result. Only I merge work into the main branch.</p>
-<p>The method has three rules:</p>
-<ul>
-<li>Give the agent a small task and exact context.</li>
-<li>Prove the result with a check. Do not accept "done" as proof.</li>
-<li>Put each limit in code, not in the prompt.</li>
-</ul>
-</section>
+      <section id="agent">
+        <h2>2. What an agent is</h2>
+        <p>
+          A language model predicts text. That is the only thing it does. It
+          takes text and writes the text that probably follows.
+        </p>
+        <p>
+          An agent is a model in a loop with tools. A tool is a function that a
+          program offers to the model: read a file, run a command, search the
+          web. The model asks for a tool, the program runs it, and the model
+          reads the result and decides again. The loop continues until the task
+          is done. This loop is what lets a text predictor change a repository.
+        </p>
+        <p>
+          The program that runs the loop is the agent program. Examples are
+          Claude Code, Codex and Pi. One conversation with one agent is a
+          session.
+        </p>
+        <p>Remember three facts about an agent:</p>
+        <ul>
+          <li>
+            It is fast. It writes in minutes what a person writes in a day.
+          </li>
+          <li>
+            It is wrong often enough to matter, and it does not know when it is
+            wrong.
+          </li>
+          <li>
+            It has no memory. Each session knows only the text that it reads in
+            that session.
+          </li>
+        </ul>
+        <p>Each part of my method comes from one of these facts.</p>
+      </section>
 
-<section id="words">
-<h2>2. The words</h2>
-<p>The rest of the post uses these words.</p>
-<dl>
-<dt>Model</dt>
-<dd>A file of billions of fixed numbers, the weights. It takes text and predicts the text that follows.</dd>
-<dt>Token</dt>
-<dd>A model reads and writes tokens, not letters. A token is a piece of a word: 1,000 tokens are approximately 750 English words. Limits, speed and cost are all counted in tokens.</dd>
-<dt>Context window</dt>
-<dd>The largest number of tokens that a model can read in one call. A model has no memory between calls. All that it knows about your task must be in the context: instructions, files that it read, command output and the conversation. When the context is full, the agent program replaces old content with a summary, and detail is lost.</dd>
-<dt>Training and inference</dt>
-<dd>Training makes the weights from data. The model maker does it. Inference is the use of finished weights to make output. All agent work is inference.</dd>
-<dt>Provider</dt>
-<dd>A company that runs models and sells access. There are two ways to pay. A subscription has a fixed monthly price and a usage limit that resets. An API key is charged for each token.</dd>
-<dt>Tool</dt>
-<dd>A model can only write text. A tool is a function that a program offers to the model: read a file, run a shell command, search the web. The model writes a request for a tool call. The program runs it and gives the result back as text.</dd>
-<dt>Agent program</dt>
-<dd>The program that runs the loop, keeps the conversation and applies permissions. It is also called a harness. Examples are Claude Code, Codex and Pi.</dd>
-<dt>System prompt</dt>
-<dd>Standing text that the agent program puts before each conversation. Files such as <code>CLAUDE.md</code> and <code>AGENTS.md</code> add your own text to it.</dd>
-<dt>Session</dt>
-<dd>One conversation with one agent. Its transcript is a file on disk.</dd>
-<dt>Headless run</dt>
-<dd>An agent that runs with no person in the conversation. A program gives it one prompt and reads the result.</dd>
-<dt>Hook</dt>
-<dd>A command that the agent program starts at a fixed event, for example before each shell command. The program obeys the answer of the hook. A hook is ordinary code, so it always applies its rule, even though the model is unpredictable.</dd>
-<dt>Skill</dt>
-<dd>A folder of instructions for one kind of task. The agent loads it only when a task needs it, which keeps the context small.</dd>
-<dt>Check</dt>
-<dd>The one command of a project that proves that the code is correct: tests, lint, types.</dd>
-<dt>MCP</dt>
-<dd>Model Context Protocol. A standard that lets a separate server give more tools to an agent program.</dd>
-<dt>Worker and orchestrator</dt>
-<dd>A worker is an agent that a program starts with one narrow task and its own context. An orchestrator divides a goal into tasks, starts workers and checks their results.</dd>
-<dt>Worktree</dt>
-<dd>A second working folder of the same Git repository. It gives each agent its own files.</dd>
-</dl>
-</section>
+      <section id="doors">
+        <h2>3. The many doors</h2>
+        <p>
+          A prompt can reach an agent through many doors. Each door is good for
+          a different kind of work.
+        </p>
+        <table border="1" cellpadding="6" cellspacing="0">
+          <thead>
+            <tr>
+              <th>Door</th>
+              <th>What it is</th>
+              <th>What I use it for</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Chat application</td>
+              <td>
+                A conversation in a browser. It has no access to a repository.
+              </td>
+              <td>
+                Ideas, and the first text of requirements. Never repository
+                work.
+              </td>
+            </tr>
+            <tr>
+              <td>Desktop application</td>
+              <td>
+                An agent program in a window, with several sessions side by side
+              </td>
+              <td>Design, review and work that I direct step by step</td>
+            </tr>
+            <tr>
+              <td>Terminal</td>
+              <td>
+                The same agent program as a command, for example
+                <code>claude</code>
+              </td>
+              <td>Work on a server, and work that a script starts</td>
+            </tr>
+            <tr>
+              <td>Editor</td>
+              <td>An agent beside the code that I read</td>
+              <td>To read a change while the agent makes it</td>
+            </tr>
+            <tr>
+              <td>Headless run</td>
+              <td>
+                A program gives the agent one prompt and reads the result:
+                <code>claude -p "PROMPT"</code>
+              </td>
+              <td>Workers. Each worker gets one small task.</td>
+            </tr>
+            <tr>
+              <td>Cloud session</td>
+              <td>An agent on the machine of a provider</td>
+              <td>
+                A task on a repository with protected branches, when my machine
+                is off
+              </td>
+            </tr>
+            <tr>
+              <td>Timer</td>
+              <td>A schedule starts the agent. No person is present.</td>
+              <td>Regular checks</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          The doors are useful, but they give one large problem. Each door has
+          its own settings, its own permissions and its own way to load
+          instructions. A rule that you write for one door does not apply at the
+          next one.
+        </p>
+        <p>
+          Here is an example. You write "never force-push" in the instruction
+          file of Claude Code. Codex does not read that file. A headless worker
+          reads it and can still ignore it, because a rule in a prompt is only a
+          request. A timer starts an agent at night, and nobody sees what it
+          does.
+        </p>
+        <p>
+          A control that covers only one door is not a control. So my rules
+          cannot be in a prompt. They must be below all the doors, in code that
+          each agent meets: in the hooks of each agent program and in the hooks
+          of Git. This was the first reason for raspy.
+        </p>
+      </section>
 
-<section id="call">
-<h2>3. What you can set on a model</h2>
-<p>Each call to a model has a small set of parameters. An agent program sets most of them for you. You usually select only the model and the effort. These are the ones that matter for agent work.</p>
-<table border="1" cellpadding="6" cellspacing="0">
-<thead>
-<tr><th>Parameter</th><th>What it sets</th><th>How to use it</th></tr>
-</thead>
-<tbody>
-<tr><td>Model</td><td>Which weights answer</td><td>This choice has the largest effect on quality, speed and cost</td></tr>
-<tr><td>System prompt</td><td>Standing instructions before the conversation</td><td>The role, the rules, the output format</td></tr>
-<tr><td>Messages</td><td>All the text that the model reads: the conversation, files, tool results</td><td>Limited by the context window. Shorter, more exact text gives better results.</td></tr>
-<tr><td>Tools</td><td>The list of functions that the model can ask for</td><td>Each tool has a name, a description and the form of its input</td></tr>
-<tr><td>Temperature</td><td>How random the choice of each token is. 0 always takes the most probable token.</td><td>Low for code and facts. Higher for ideas and varied text.</td></tr>
-<tr><td>Reasoning effort</td><td>How many tokens the model can use to think before it answers</td><td>More effort helps on a hard problem, but it is slower and costs more</td></tr>
-</tbody>
-</table>
-<p>No model is best at everything. I compare models on these properties:</p>
-<table border="1" cellpadding="6" cellspacing="0">
-<thead>
-<tr><th>Property</th><th>Question</th></tr>
-</thead>
-<tbody>
-<tr><td>Quality</td><td>Can it do this kind of work correctly? Measure with your own tasks, not with a general ranking.</td></tr>
-<tr><td>Tool use</td><td>Does it call tools correctly through a long task? This is what an agent needs most.</td></tr>
-<tr><td>Speed</td><td>How many tokens does it write each second?</td></tr>
-<tr><td>Price</td><td>What is the price for one million input tokens and for one million output tokens?</td></tr>
-<tr><td>Context window</td><td>How much text can it read in one call?</td></tr>
-<tr><td>Input types</td><td>Text only, or also images, audio and files?</td></tr>
-<tr><td>Where it runs</td><td>At a provider, or on your own machine? This decides the privacy, the price and the memory that you need.</td></tr>
-<tr><td>Limit</td><td>A subscription with a limit that resets, or a price for each token?</td></tr>
-</tbody>
-</table>
-<p>I give each kind of work the smallest model that can do it. The largest model does the work that needs judgment: plans, reviews and hard bugs. A smaller model writes the code when the task is clear. For a small closed question, such as "which of these 40 files matter for this task", I use a classifier: one cheap model call that answers yes or no, picks from a list, or gives a score.</p>
-</section>
+      <section id="raspy">
+        <h2>4. Why I wrote raspy</h2>
+        <p>
+          raspy is a set of six small plugins for agent programs. It is public.
+          I did not design it from a theory. Each plugin is there because of one
+          failure that I saw in my own work.
+        </p>
+        <table border="1" cellpadding="6" cellspacing="0">
+          <thead>
+            <tr>
+              <th>The failure</th>
+              <th>What I wanted</th>
+              <th>The plugin</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Nobody knows what the software must do</td>
+              <td>
+                A written specification: numbered requirements, each one linked
+                to its code and its tests. An agent can propose a change. Only I
+                accept it.
+              </td>
+              <td><code>spec</code></td>
+            </tr>
+            <tr>
+              <td>"Done" is not proof, and each door has different rules</td>
+              <td>
+                One check command for each project, which runs when a session
+                stops. A guard that reads each shell command before it runs. Git
+                hooks below all of it.
+              </td>
+              <td><code>rules</code></td>
+            </tr>
+            <tr>
+              <td>A large goal fills one conversation</td>
+              <td>
+                One goal on one branch, divided into small tasks. One worker for
+                each task, with its own copy of the files. One commit for each
+                finished task.
+              </td>
+              <td><code>implement</code></td>
+            </tr>
+            <tr>
+              <td>
+                The agent has no method. It starts to write code immediately.
+              </td>
+              <td>
+                Engineering skills that load only when a task needs them:
+                understand first, design, build in small verified steps, look
+                for side effects
+              </td>
+              <td><code>method</code></td>
+            </tr>
+            <tr>
+              <td>With many sessions, I do not know which one does what</td>
+              <td>
+                One title format, one index of all sessions and the usage of
+                each account
+              </td>
+              <td><code>sessions</code></td>
+            </tr>
+            <tr>
+              <td>A model makes arithmetic errors</td>
+              <td>A calculator that gives the exact value and a receipt</td>
+              <td><code>calc</code></td>
+            </tr>
+          </tbody>
+        </table>
+        <p>Three rules are behind all six plugins:</p>
+        <ul>
+          <li>Give the agent a small task and exact context.</li>
+          <li>Prove the result with a check. Do not accept "done" as proof.</li>
+          <li>Put each limit in code, not in the prompt.</li>
+        </ul>
+        <p>
+          The third rule is the one that most people skip. A rule in a prompt is
+          a request, and the model usually obeys it. A hook is ordinary code
+          that the agent program starts before each command. It always applies
+          its rule. While I worked on this page, the guard refused a command
+          from the agent. The agent reported the refusal and did not try to get
+          around it.
+        </p>
+        <p>
+          The limits are not the same for each repository. Each repository has a
+          tier, from a personal project where the agent can push, to company
+          code where the agent can only open a draft pull request. An agent
+          finds the tier before it changes a file. In each tier above the first,
+          only I put work into the main branch.
+        </p>
+        <p>
+          That is the difference from vibe coding. I still give the agent a goal
+          in plain words, and it still writes almost all of the code. But the
+          requirement is written, the result is proved, and the limits hold when
+          I do not look.
+        </p>
+      </section>
 
-<section id="context">
-<h2>4. Context first</h2>
-<p>There are seven ways to change what a model does. They go from cheap and fast to expensive and slow. Try them in this order. Most bad results come from bad context, not from a bad model.</p>
-<table border="1" cellpadding="6" cellspacing="0">
-<thead>
-<tr><th>Way</th><th>What you change</th><th>What I use</th></tr>
-</thead>
-<tbody>
-<tr><td>1. Prompt</td><td>The words of the instruction</td><td>A list of my own words, each with one meaning</td></tr>
-<tr><td>2. Context</td><td>The files and facts that the model reads. When a search puts its results into the context, it is called retrieval (RAG).</td><td>An entry file for each session and a brief for each project</td></tr>
-<tr><td>3. Tools</td><td>What the model can do and look up</td><td>The tools of the agent program, and a small number of MCP servers</td></tr>
-<tr><td>4. Standing instructions</td><td>Methods that load when a task needs them</td><td>Skills and roles</td></tr>
-<tr><td>5. Control code</td><td>Programs around the model. They do not change the model. They limit it and check it.</td><td>Hooks, the check, repository tiers</td></tr>
-<tr><td>6. Fine-tuning</td><td>The weights: you train a finished model further on your own data</td><td>Not yet</td></tr>
-<tr><td>7. Training</td><td>A new model from data</td><td>No</td></tr>
-</tbody>
-</table>
-<p>I keep these habits for the first four ways:</p>
-<ul>
-<li><strong>One task in one session.</strong> A long session fills the context, and the summary that replaces it loses detail. A hook limits the length of a session.</li>
-<li><strong>A short entry file.</strong> Each session loads the same standing text: how to select the working context, the source control rules and the output format. It is short, because every token in it is part of every call.</li>
-<li><strong>A project brief.</strong> A hook adds a few lines at the start of a session: the tier of the repository, where the specification is, and the check command. The agent does not have to search for them.</li>
-<li><strong>Skills for methods.</strong> A long procedure is a skill, not standing text. It loads when the task needs it.</li>
-<li><strong>Words with one meaning.</strong> I keep a list of the words that I use in prompts: push, ship, deploy, live, land. "Push" is <code>git push</code> and never a deployment. If my prompt has a vague verb and no object, the agent asks one question, with its best guess first.</li>
-<li><strong>Plain reports.</strong> The agents write to me in controlled English with short sentences. Data goes into a plain HTML file, not into the chat. I read the results faster, and I misread them less often.</li>
-</ul>
-</section>
+      <section id="goal">
+        <h2>5. One goal, from an idea to the main branch</h2>
+        <p>
+          This chapter follows one goal through the method. Each block shows
+          what I type in a session. A word with a slash starts a skill, which is
+          a set of instructions for one kind of task.
+        </p>
+        <ol>
+          <li>
+            <p>
+              Start with the notes of a meeting, or with an idea in plain words.
+            </p>
+            <pre><code>/distill</code></pre>
+            <p>
+              Turns the notes into candidate requirements on one page. I read
+              them and choose.
+            </p>
+          </li>
+          <li>
+            <p>Turn a candidate into work.</p>
+            <pre><code>/intake CANDIDATE-ID</code></pre>
+            <p>
+              Asks me the open questions and proposes the change to the
+              specification. After I accept, it makes the goal branch and writes
+              small tasks. Each task names the files that it can change and the
+              proof that it is done.
+            </p>
+          </li>
+          <li>
+            <p>Build the tasks.</p>
+            <pre><code>implement the tasks</code></pre>
+            <p>
+              Gives each ready task a headless worker in its own copy of the
+              files. A worker has a new context, does one task and stops. Each
+              finished task becomes one commit on the goal branch. A task that
+              changed a file outside its scope is refused.
+            </p>
+          </li>
+          <li>
+            <p>Look for side effects.</p>
+            <pre><code>/blast-radius</code></pre>
+            <p>Finds what the change can break outside the diff.</p>
+          </li>
+          <li>
+            <p>Land the goal.</p>
+            <pre><code>/land</code></pre>
+            <p>
+              Shows what lands and runs the full check one time. The application
+              asks me first, and nothing lands without my yes.
+            </p>
+          </li>
+        </ol>
+        <p>
+          I did not write code in these five steps. I made the decisions: which
+          requirement, which change to the specification, and when to land. The
+          agents did the work between the decisions, and a check proved each
+          result.
+        </p>
+        <p>
+          For one small change, I do not use all of this. One command,
+          <code>/raspy</code>, takes one change through the same idea in one
+          session: understand, change in small steps, verify.
+        </p>
+      </section>
 
-<section id="skills">
-<h2>5. Skills and plugins</h2>
-<p>A skill is a folder with one file, <code>SKILL.md</code>. The file starts with a name and a description, and then gives the instructions for one kind of task. The folder can also hold scripts and reference files. A skill is text for the model. It is not code that the agent program runs.</p>
-<p>A skill loads in two steps. At the start of a session, the agent program puts only the name and the description of each skill into the context. When a task fits a description, the agent loads the full file and follows it. A large number of skills therefore costs little until you need one, and the description decides whether a skill gets used.</p>
-<p>There are three ways to use a skill:</p>
-<table border="1" cellpadding="6" cellspacing="0">
-<thead>
-<tr><th>Way</th><th>What you do</th><th>Example</th></tr>
-</thead>
-<tbody>
-<tr><td>Describe the task</td><td>Write what you want in plain words. The agent selects the skill from its description.</td><td>"Implement the tasks" loads my skill <code>implement</code></td></tr>
-<tr><td>Name the skill</td><td>Type a slash and the name</td><td><code>/intake</code></td></tr>
-<tr><td>Write a skill</td><td>Make a folder with a <code>SKILL.md</code> in a place that the agent program reads</td><td><code>~/.claude/skills/NAME/SKILL.md</code></td></tr>
-</tbody>
-</table>
-<h3>When to use which skill</h3>
-<p>A skill is useful only if you know when to start it. I think of my skills by the moment in the work, not by name. If a skill loads its description, it starts when I describe the task. If I marked a skill to start only when I ask, I type a slash and its name, and I can add text after the name.</p>
-<table border="1" cellpadding="6" cellspacing="0">
-<thead>
-<tr><th>Moment</th><th>What the skill does</th><th>How I start it</th></tr>
-</thead>
-<tbody>
-<tr><td>A session starts</td><td>Finds the purpose and the scope of the session before work starts</td><td>Automatic</td></tr>
-<tr><td>Understand before a change</td><td>Explains how a part works and where new code must go, or why it is built this way</td><td><code>/how X</code>, <code>/why X</code></td></tr>
-<tr><td>Turn an idea into work</td><td>Turns a transcript into candidate requirements, and turns a goal into specification changes and tasks</td><td><code>/distill</code>, then "spec this out"</td></tr>
-<tr><td>Design</td><td>Designs the types and the module structure before the code, or makes several designs and picks the best</td><td><code>/architect X</code>, <code>/arena X</code></td></tr>
-<tr><td>Build</td><td>One change in small verified steps, or one goal with a worker for each task</td><td><code>/raspy X</code>, or "implement the tasks"</td></tr>
-<tr><td>Verify</td><td>Finds what a change can break somewhere else. Asks models from different providers to look for faults in the change.</td><td><code>/blast-radius</code>, <code>/interrogate</code></td></tr>
-<tr><td>Write</td><td>Applies one standard to documents, and removes text that reads as if a model wrote it</td><td><code>/technical-writing</code>, <code>/unslop</code></td></tr>
-<tr><td>End of a session</td><td>Reads the session and puts its lessons into the skills</td><td><code>/reflect</code></td></tr>
-</tbody>
-</table>
-<p>The skills work one after the other. This example takes one goal from a meeting to the main branch. Each block shows what I type in a session.</p>
-<ol>
-<li>
-<p>Give the transcript of the meeting to a session.</p>
-<pre><code>/distill</code></pre>
-<p>Writes candidate requirements to one page. I read them and choose.</p>
-</li>
-<li>
-<p>Turn a candidate into work.</p>
-<pre><code>/intake CANDIDATE-ID</code></pre>
-<p>Proposes the specification change. After I accept, it makes the goal branch. Its first commit is the specification change. Then it writes the tasks. In a repository where the specification is frozen, intake only writes tasks, and I approve each specification change separately.</p>
-</li>
-<li>
-<p>Build the tasks.</p>
-<pre><code>implement the tasks</code></pre>
-<p>Gives each ready task a worker.</p>
-</li>
-<li>
-<p>Look for side effects.</p>
-<pre><code>/blast-radius</code></pre>
-<p>Finds what the change can break outside the diff.</p>
-</li>
-<li>
-<p>Land the goal.</p>
-<pre><code>/land</code></pre>
-<p>Shows what lands and runs the land command. Claude Code asks me first, and nothing lands without my yes. In a session that cannot ask me, the command refuses to run.</p>
-</li>
-</ol>
-<p>Some of these skills are my own. The engineering skills are adapted from two public sets: pstack, which Lauren Tan wrote for Cursor, and the skills of Matt Pocock. All of them are in raspy. The names are not important. What matters is one small skill for each moment, and a clear way to start it.</p>
+      <section id="pr">
+        <h2>6. The pull request is the product</h2>
+        <p>
+          Agents write code faster than a person can read it. So the slowest
+          step is not the code. It is the review. I do not count the lines that
+          the agents write. I count the time that a reviewer needs to accept the
+          result.
+        </p>
+        <p>
+          A pull request is fast to review when it has these properties. The
+          tools give each one, so no agent has to remember it.
+        </p>
+        <ul>
+          <li>
+            <strong>One purpose.</strong> One goal is one branch and one pull
+            request.
+          </li>
+          <li>
+            <strong>The intent comes first.</strong> The change to the
+            specification is the first commit, so the reviewer knows what
+            "correct" means before the code starts.
+          </li>
+          <li>
+            <strong>One commit for each task.</strong> The many small commits of
+            a worker do not reach the pull request.
+          </li>
+          <li>
+            <strong>Nothing outside the scope.</strong> Each task names its
+            paths, and a change outside them is refused.
+          </li>
+          <li>
+            <strong>Proof before the review.</strong> The full check passes
+            before the pull request opens. A person must not find what a test
+            can find.
+          </li>
+          <li>
+            <strong>A stable history.</strong> No agent amends, rebases or
+            force-pushes, so a commit that the reviewer has read does not
+            change.
+          </li>
+        </ul>
+        <p>
+          The size of a pull request is decided at the start, not at the end. If
+          the diff of a goal is too large to read in one sitting, the goal was
+          too large. I divide it when I write the tasks, not when the review
+          starts.
+        </p>
+        <p>
+          The last step is always mine. I read the diff, and I merge. No agent
+          merges.
+        </p>
+      </section>
 
-<p>A plugin is a package: a set of parts that you install and update as one unit. It can hold skills, slash commands, hooks, subagent definitions and MCP servers. A marketplace is a Git repository that lists plugins, so that an agent program can install them from it.</p>
-<p>In short, a skill is one set of instructions, and a plugin is the package that brings skills, hooks and tools to a machine. My own tools are six plugins in one repository, raspy.</p>
+      <section id="start">
+        <h2>7. Where to start</h2>
+        <p>
+          You do not need my tools to use the method. These six steps use only
+          Git and one agent program.
+        </p>
+        <ol>
+          <li>
+            <p>Start an agent in a repository that you can afford to lose.</p>
+            <pre><code>claude</code></pre>
+            <p>
+              Ask it to explain the repository. Look at which files it reads and
+              which commands it runs.
+            </p>
+          </li>
+          <li>
+            <p>
+              Ask for one small change with a test. Then read what it changed.
+            </p>
+            <pre><code>git diff</code></pre>
+            <p>
+              Read the diff, not the summary of the agent. This is the habit
+              that matters most.
+            </p>
+          </li>
+          <li>
+            <p>
+              Write one check command for the project, for example
+              <code>bin/check</code>, that runs the tests and the lint. Name it
+              in <code>CLAUDE.md</code>, so that each session knows it.
+            </p>
+          </li>
+          <li>
+            <p>Run an agent with no conversation.</p>
+            <pre><code>claude -p "Run bin/check and fix the first failure"</code></pre>
+            <p>The agent works and stops. You read the result and the diff.</p>
+          </li>
+          <li>
+            <p>Give a second agent its own files.</p>
+            <pre><code>git worktree add ../task-1 -b task-1</code></pre>
+            <p>
+              Makes a second working folder on a new branch. Start the second
+              agent there. The two agents then work on separate copies of the
+              files.
+            </p>
+          </li>
+          <li>
+            <p>
+              Add one hook. Write a <code>PreToolUse</code> hook that refuses
+              one command that you never want, for example a force push. The
+              hook gets the tool call as JSON on standard input. In Claude Code,
+              exit code 2 refuses the call.
+            </p>
+          </li>
+        </ol>
+        <p>
+          After these six steps you have each part of the method in a small
+          form: context, a check, a headless run, isolation and one limit in
+          code.
+        </p>
 
-<h3>Keep skills out of the places that do not need them</h3>
-<p>Each description that loads is part of every model call in that session. With many skills and plugins, the list gets long, the agent program cuts the descriptions short, and the agent makes worse choices. So a skill must load only where it is needed. Five things decide that:</p>
-<table border="1" cellpadding="6" cellspacing="0">
-<thead>
-<tr><th>What decides</th><th>How it works</th></tr>
-</thead>
-<tbody>
-<tr><td>Where the folder is</td><td>A skill in the home folder loads in each session of that user. A skill in <code>.claude/skills</code> of a repository loads only in that repository. A plugin loads where it is enabled: for the user, or for one project.</td></tr>
-<tr><td>A flag in the skill file</td><td>With the line <code>disable-model-invocation: true</code>, the description does not load. The skill starts only when you type its name with a slash. Its cost is zero until then. Claude Code and Pi read this flag. Codex needs its own file for the same effect. Test each agent program: a flag that works in one does not always work in another.</td></tr>
-<tr><td>The identity</td><td>Each user of the machine has a home folder with its own skills. A role gets only the skills on its list.</td></tr>
-<tr><td>The agent program</td><td>Each agent program reads its own folders. Claude Code, Codex and Pi do not see the same set unless you link the folders.</td></tr>
-<tr><td>The account of the application</td><td>A desktop or chat application adds the skills and plugins of its account to each of its sessions. They do not come from your machine.</td></tr>
-</tbody>
-</table>
-<p>My numbers show the effect. I have 55 skills. Of these, 41 have the flag, because I start them myself. The other 14 load their descriptions, which add approximately 1,300 tokens to each session. One plugin that is enabled for my user adds approximately 1,600 tokens more. That one plugin costs more than all my own skills together, in every session, even in projects that never use it.</p>
-<ol>
-<li>
-<p>Read what a plugin brings and what it costs.</p>
-<pre><code>claude plugin details NAME@MARKETPLACE</code></pre>
-<p>Prints the skills, hooks and servers of the plugin, and the tokens that it adds to each session.</p>
-</li>
-<li>
-<p>Switch a plugin off for all your sessions.</p>
-<pre><code>claude plugin disable NAME@MARKETPLACE --scope user</code></pre>
-<p>The plugin stays installed but loads in no session.</p>
-</li>
-<li>
-<p>Switch it on for the one project that needs it.</p>
-<pre><code>claude plugin enable NAME@MARKETPLACE --scope project</code></pre>
-<p>Run it in the folder of that project. The plugin then loads only there.</p>
-</li>
-</ol>
-<p>I use these rules for a new skill:</p>
-<ul>
-<li>Put it in the narrowest place that works: one project if possible, then one role, then the user.</li>
-<li>If you start it yourself each time, give it the flag.</li>
-<li>Write a short description that says when to use the skill: "Use when ...".</li>
-<li>Do not put text that every session needs into a skill. That text goes in the entry file, and it must stay short.</li>
-<li>A skill is a request, and a hook is a rule. Put a method in a skill. Put a limit that must hold in a hook.</li>
-</ul>
-</section>
-
-<section id="spec">
-<h2>6. Specification, tasks and the check</h2>
-<p>I do not give a large goal to an agent. An agent with a vague aim uses its context on the wrong work.</p>
-<p>A goal first becomes changes to the specification: numbered statements of what the software must do. A skill writes them from a goal, from notes or from a meeting transcript, and I accept or reject each one. Each accepted change then becomes small tasks. Each task names the statement that it comes from and the proof that it is done.</p>
-<p>The specification has two levels. The requirements say what the software must do. The design says how it does it, part by part. Each design item names the code that does the work and the tests that prove it. Each link goes both ways, so a proposed change shows each item that depends on it. An item with no code or test yet names its open task. One command reads all of this and makes one page: each requirement, the design under it, the code and the test results. The page computes the status from the files and the tests, so no person writes a status by hand.</p>
-<p>An agent cannot change the specification by its own decision. A hook refuses a direct edit of the specification. The agent proposes each change with a command, and I confirm it. The command that merges a task also refuses a change to the specification, unless the task has the label for it. Without this rule, an agent that cannot meet a requirement can change the requirement.</p>
-<p>Each project has one check command. It runs the tests, the lint and the type check. A hook runs it once when a session stops with changed files, and it can send the agent back to work. A task is finished when the check passes, not when the agent says so.</p>
-</section>
-
-<section id="control">
-<h2>7. Control in code</h2>
-<p>A rule in a prompt is a request. The model usually obeys it. A rule in a hook always applies. So each rule that must hold is a hook.</p>
-<p>An agent program starts a hook at a fixed event. These are the Claude Code events that I use, and what I run at each one:</p>
-<table border="1" cellpadding="6" cellspacing="0">
-<thead>
-<tr><th>Event</th><th>When</th><th>What I run there</th></tr>
-</thead>
-<tbody>
-<tr><td><code>SessionStart</code></td><td>A session starts or continues</td><td>The project brief. A session title in one format.</td></tr>
-<tr><td><code>UserPromptSubmit</code></td><td>I send a prompt</td><td>The session length limit</td></tr>
-<tr><td><code>PreToolUse</code></td><td>Before a tool call. The hook can refuse the call.</td><td>The shell guard, which reads each command. The specification guard, which reads each file edit. The file guard, which refuses a change to a file that holds secrets.</td></tr>
-<tr><td><code>PostToolUse</code></td><td>After a tool call</td><td>The formatter, on each edited file</td></tr>
-<tr><td><code>Stop</code></td><td>The agent ends its turn. The hook can send it back to work.</td><td>The full check, once on a changed tree</td></tr>
-<tr><td><code>Notification</code></td><td>The agent waits for me</td><td>A push to my phone</td></tr>
-<tr><td><code>StopFailure</code></td><td>A turn ends with an error</td><td>A push to my phone</td></tr>
-</tbody>
-</table>
-<p>The Git hooks <code>pre-commit</code>, <code>commit-msg</code> and <code>pre-push</code> are below all of this. They apply to each commit and each push from any program, so they are the last line of defense.</p>
-
-<h3>The same control at each entry point</h3>
-<p>An entry point is a way to start an agent: a desktop application, a terminal, a headless worker, a different agent program, a timer. A control that covers only one entry point is not a control. I do three things:</p>
-<ul>
-<li>The hooks of Claude Code are in a settings file for the whole machine. A user cannot switch them off, so an agent cannot either.</li>
-<li>Each other agent program gets the same shell guard in its own form. Codex has its own hooks file, and it runs a hook only after the owner approves it. Pi has no hooks. It loads extensions, which are code, and the guard is one of them.</li>
-<li>The Git hooks apply at each entry point.</li>
-</ul>
-<p>An agent program also has a permission mode, which sets how often the agent must ask you. Hooks apply in each mode. That is why I can let an agent work with few questions.</p>
-<p>A chat application that does not work in my repositories has none of this control. I do not use it for repository work.</p>
-
-<h3>Limits by repository</h3>
-<p>Each repository has a tier. The tier says which branches an agent can make and who puts work into the main branch. An agent finds the tier before it changes a file. A repository with no tier gets the rules of tier 3.</p>
-<table border="1" cellpadding="6" cellspacing="0">
-<thead>
-<tr><th>Tier</th><th>Kind</th><th>Branches</th><th>How work lands</th></tr>
-</thead>
-<tbody>
-<tr><td>0</td><td>No Git</td><td>None</td><td>Not applicable</td></tr>
-<tr><td>1</td><td>Solo trunk</td><td>None. Work on <code>main</code>.</td><td>Fast-forward <code>main</code>. A push is permitted.</td></tr>
-<tr><td>2</td><td>Personal, shared between agents</td><td>One branch for each goal</td><td>I land it</td></tr>
-<tr><td>3</td><td>Protected, for example company code</td><td>One branch for each goal</td><td>One push, one draft pull request. I merge.</td></tr>
-<tr><td>4</td><td>A fork of someone else's code</td><td>One local patch branch</td><td>Never pushed to the original repository</td></tr>
-</tbody>
-</table>
-<p>Some rules apply at each tier. Commit small and often. Never amend, rebase or force-push. Change only the folders of the task. You can read the worktree of another session, but never write to it.</p>
-
-<h3>Roles</h3>
-<p>A role is a name for three things: a system prompt, a set of skills and a set of permissions. I keep three: one for engineering, one for systems and security, and one personal assistant. Roles keep the instructions for one kind of work out of the context of the others.</p>
-</section>
-
-<section id="server">
-<h2>8. One server</h2>
-<p>All the work happens on one server. It holds each project, each agent and each record. My laptop is only a window: a desktop application, an editor and a terminal, all through SSH. The laptop holds no project.</p>
-<p>I do this for three reasons. A session continues when the laptop sleeps. The rules, the accounts and the records are in one place. And no agent has access to my personal machine.</p>
-<p>Two repositories define the server. One defines the machine: services, roles and accounts. The other holds the tools that control agents. It is public, it is called raspy, and it has six plugins: <code>spec</code> (the specification), <code>rules</code> (the guard, the hooks, the tiers), <code>sessions</code> (titles and one index), <code>implement</code> (workers on one goal), <code>method</code> (the engineering skills) and <code>calc</code> (exact arithmetic).</p>
-<p>The server runs an installed release of each repository, not the checkout. So an agent that edits the checkout does not change the rules that control it. I decide when to install a new release.</p>
-<p>Three more parts help me manage many sessions. Each session gets a title in one format, <code>purpose(area): Description</code>. One index lists the sessions of all agent programs. One command reads how much usage each account has left.</p>
-</section>
-
-<section id="path">
-<h2>9. Follow one prompt</h2>
-<p>A prompt can come from many entry points. I type it in a desktop application, in a terminal or in an editor. A program can give it to a headless worker, and a timer can give it to an agent on a schedule. Each of these reaches an agent program on the server, and from there the path is the same.</p>
-<ol>
-<li>The prompt reaches an agent program on the server.</li>
-<li>The agent program loads the entry file: the standing text of each session.</li>
-<li>A hook adds the project brief: the tier, the specification, the check command.</li>
-<li>A hook gives the session its title.</li>
-<li>The agent works. Before each shell command, the guard reads the command and refuses it if it breaks a rule.</li>
-<li>After each file edit, the formatter runs on the file.</li>
-<li>At each commit and each push, the Git hooks apply the rules of the tier.</li>
-<li>When the agent stops with changed files, the full check runs once.</li>
-<li>The agent reports: a few sentences, and a page if there is data. The person or the program that sent the prompt reads the result and the diff, not the transcript.</li>
-</ol>
-<p>The guard is not only theory. While I worked on this post, it refused a command from the agent because the command named the Git hooks setting. The agent reported the refusal and did not try to get around it.</p>
-</section>
-
-<section id="many">
-<h2>10. From one agent to many</h2>
-<p>One agent is a conversation. Ten agents are a management problem. You do not manage ten agents by reading ten conversations. You give each agent a small task with a check, you keep the agents apart, and you read results.</p>
-<p>First, an agent does not need a person to start it. There are five ways to run one:</p>
-<table border="1" cellpadding="6" cellspacing="0">
-<thead>
-<tr><th>Way</th><th>What starts it</th><th>How I use it</th></tr>
-</thead>
-<tbody>
-<tr><td>Interactive</td><td>A person types each prompt and reads each answer</td><td>Design, review and work that I do not know how to divide</td></tr>
-<tr><td>Headless</td><td>A program gives one prompt and reads the result</td><td>Each worker on a task</td></tr>
-<tr><td>On a schedule</td><td>A timer</td><td>The regular checks of my personal assistant, three times each day</td></tr>
-<tr><td>On an event</td><td>A file, a message or a failed job</td><td>A new file in the inbox of an agent starts that agent</td></tr>
-<tr><td>As a team</td><td>An orchestrator starts and directs many agents</td><td>Several workers on one goal</td></tr>
-</tbody>
-</table>
-<p>When you run many agents, you need six things. My system has a part for each:</p>
-<table border="1" cellpadding="6" cellspacing="0">
-<thead>
-<tr><th>Need</th><th>Why</th><th>What I use</th></tr>
-</thead>
-<tbody>
-<tr><td>A small, clear task</td><td>An agent with a vague aim uses its context on the wrong work</td><td>The specification and the task files</td></tr>
-<tr><td>Isolation</td><td>Two agents in one folder destroy each other's work</td><td>One worktree for each worker</td></tr>
-<tr><td>Proof</td><td>An agent can say "done" when the work is wrong</td><td>The check. A task joins the goal only when it is finished.</td></tr>
-<tr><td>Limits</td><td>An agent must not push, merge or change the specification by its own decision</td><td>Tiers, the guard and the Git hooks. Only I land.</td></tr>
-<tr><td>Visibility</td><td>I must see which agents work, wait or have failed</td><td>One session index, one title format, a push to my phone</td></tr>
-<tr><td>Budget</td><td>Many agents reach a subscription limit quickly</td><td>The usage of each account. A model size for each kind of work.</td></tr>
-</tbody>
-</table>
-
-<h3>Three levels</h3>
-<p>Go to the next level only when the current one works for you.</p>
-<ol>
-<li>
-<p>One agent, and you read the conversation.</p>
-<pre><code>claude</code></pre>
-<p>Starts Claude Code in the current folder. Here you learn how an agent reads and plans, and which mistakes it makes.</p>
-</li>
-<li>
-<p>One agent with no conversation.</p>
-<pre><code>claude -p "PROMPT"</code></pre>
-<p>A headless run: the agent takes one prompt, works, prints the result and stops. Each worker runs this way.</p>
-</li>
-<li>
-<p>Several workers on one goal, each in its own worktree. The next two sections show my commands for this level: the loop, and the forge for a goal with many tasks.</p>
-</li>
-</ol>
-
-<h3>The loop: several workers on one goal</h3>
-<p>The loop is my method for level 3. A goal becomes a list of tasks. Each task gets one worker in its own worktree. Each finished task becomes one commit on the goal branch. I then put the goal branch into the main branch. The commands are from the plugin <code>implement</code> of raspy.</p>
-<ol>
-<li>
-<p>Make the goal branch.</p>
-<pre><code>raspy-implement start OWNER/REPO TYPE/SLUG</code></pre>
-<p>Makes one branch for the goal, for example <code>feat/login</code>. All the work of the goal goes to this branch.</p>
-</li>
-<li>
-<p>Give each ready task a worker.</p>
-<pre><code>raspy-implement go OWNER/REPO</code></pre>
-<p>Starts one headless agent for each ready task, each in its own worktree. A setting of the project limits the number. Most of my projects have two.</p>
-</li>
-<li>
-<p>Read the state.</p>
-<pre><code>raspy-implement status OWNER/REPO</code></pre>
-<p>Prints each task and the state of its worker.</p>
-</li>
-<li>
-<p>Add a finished task to the goal branch.</p>
-<pre><code>raspy-implement fold OWNER/REPO N</code></pre>
-<p>Adds the work of task N as one squash commit. The many small commits of the worker become one.</p>
-</li>
-<li>
-<p>Land the goal.</p>
-<pre><code>raspy-implement land OWNER/REPO</code></pre>
-<p>Puts the goal branch into the main branch as the tier says, and runs the full check one time. Above tier 1, the land is my decision. I run the command in a terminal, or an agent runs it in Claude Code and the application asks me first. In a session that cannot ask me, the command refuses to run.</p>
-</li>
-</ol>
-<h3>The forge: one full check for a batch of tasks</h3>
-<p>The loop has one slow part: the full check. In the loop, a goal with 24 tasks needs 25 runs of the same build and the same tests. The workers wait while the machine repeats the same work.</p>
-<p>The forge is the loop for a goal with many tasks. Many workers write code at the same time. One orchestrator checks their results together. The command is <code>raspy-forge</code>, also from the plugin <code>implement</code>.</p>
-<p>No two workers write in the same worktree. The workers share the repository, the goal branch and one check folder. This is what makes the forge fast:</p>
-<table border="1" cellpadding="6" cellspacing="0">
-<thead>
-<tr><th>What the forge does</th><th>What it avoids</th></tr>
-</thead>
-<tbody>
-<tr><td>A worker runs only a short proof: the tests of its own task. It runs no build and no full check.</td><td>A full check for each task</td></tr>
-<tr><td>The orchestrator puts a batch of results on the goal branch in one check folder, and runs the full check once</td><td>Most of the full checks: 24 tasks in batches of 6 need 4 runs, not 25</td></tr>
-<tr><td>Each task names the paths that it changes. A task starts only when no running task names the same path.</td><td>Conflicts between the results of one batch</td></tr>
-<tr><td>A worktree stays for the whole goal and keeps its build files. Each task gets a worker with a new context.</td><td>A build from zero for each task, and a context that fills up</td></tr>
-<tr><td>A worker reports with one small file. A background process waits for that file and wakes the orchestrator.</td><td>Repeated questions to each worker about its state</td></tr>
-<tr><td>The short proofs and the full checks wait in one queue for the whole machine</td><td>Too many builds at the same time, even when two goals run</td></tr>
-</tbody>
-</table>
-<p>When the check of a batch fails, the forge finds the first bad task with a binary search. It folds the tasks before it, and gives the failure and its log to the orchestrator. The later tasks go to the next batch. One failed batch adds approximately 3 runs of the check.</p>
-<ol>
-<li>
-<p>Make the profile of the forge.</p>
-<pre><code>raspy-forge init OWNER/REPO</code></pre>
-<p>Proposes one file with the values of the project: the short proof, the full check, the batch size and the folders to use. It writes nothing, so I can read each value first. The same command with <code>--rig DIR --write</code> then makes a control folder outside the project.</p>
-</li>
-<li>
-<p>Make the goal branch.</p>
-<pre><code>raspy-forge loop -- start TYPE/SLUG</code></pre>
-<p>Starts <code>raspy-implement</code> with the values of the profile.</p>
-</li>
-<li>
-<p>See which tasks can start.</p>
-<pre><code>raspy-forge ready</code></pre>
-<p>Lists each ready task as free, running, or blocked by a task that changes the same path.</p>
-</li>
-<li>
-<p>Give the free tasks to workers.</p>
-<pre><code>raspy-forge loop -- go only N N N</code></pre>
-<p>Each task gets a worktree and a brief. The brief names the short proof and forbids the full check.</p>
-</li>
-<li>
-<p>Check a batch of finished tasks.</p>
-<pre><code>raspy-forge batch N N N</code></pre>
-<p>Stacks the results on the goal branch in the check folder, runs the full check once, and folds each good task as one commit.</p>
-</li>
-</ol>
-<p>The last step does not change: I land the goal with <code>raspy-implement land</code>.</p>
-<p>The forge is only files, Git and shell commands, so it can use any kind of worker: a headless run of Claude Code or Pi, or a run of Codex. The orchestrator is the only agent session that stays for the whole goal. It writes its state to files, and it hands its work to a new session when its context is half full.</p>
-<p>The forge needs proof, like every other part of the method. If a project has no full check, the forge stacks the batch and folds nothing. Use the forge for a goal with many tasks that change different paths. For a small goal, the loop is enough.</p>
-
-<h3>Several sessions at the same time</h3>
-<p>The workers of the loop and the forge exist for one task. They start, do the task and stop. I do not keep a standing team of agents that stays open for days. I used a tool for such teams, and I stopped. A standing team has three costs: each open agent uses tokens, the questions of each agent come to me, and a long session fills its context. Short workers and one orchestrator have none of these costs, and the task files and the goal branch keep the state.</p>
-<p>I do work in more than one interactive session at a time, for example one for each project. These sessions follow three rules:</p>
-<ul>
-<li><strong>Claim before work.</strong> A session that will change files tells each other session in the same repository its goal and its paths.</li>
-<li><strong>Report after work.</strong> A session sends a result only to a session whose work changes because of it.</li>
-<li><strong>No status messages.</strong> A fact that later sessions need goes into the memory of the project, not into a message.</li>
-</ul>
-<p>A session does not read the transcript of a different session, and it does not write in its worktree. It verifies a report before it relies on it.</p>
-
-<p>At any level, four numbers tell me if the system is healthy: how many tasks pass their check on the first attempt, how many tokens one task uses, how long a task waits for me, and how often I must correct a result.</p>
-</section>
-
-<section id="pr">
-<h2>11. One goal, one pull request</h2>
-<p>The product of all this work is a pull request. Agents write code faster than a person can read it, so the review is the slowest step. I do not count the lines that the agents write. I count the time that a reviewer needs to accept the result.</p>
-<p>A pull request is fast to review when it has these properties. A tool gives each property, so no agent has to remember it.</p>
-<table border="1" cellpadding="6" cellspacing="0">
-<thead>
-<tr><th>Property</th><th>Why it helps the reviewer</th><th>What gives it</th></tr>
-</thead>
-<tbody>
-<tr><td>One purpose</td><td>The reviewer keeps one idea in mind</td><td>One goal is one branch, one logical change and one pull request</td></tr>
-<tr><td>The intent comes first</td><td>The reviewer knows what "correct" means before the code starts</td><td>The specification change is the first commit of the goal branch</td></tr>
-<tr><td>One commit for each task</td><td>The reviewer can read the change task by task</td><td>The fold makes one squash commit for each task. The many small commits of a worker do not reach the pull request.</td></tr>
-<tr><td>Nothing outside the scope</td><td>An unexpected change costs the most review time</td><td>Each task names its paths. The fold refuses a file outside them, and it refuses a change to the specification by a task without the label for it.</td></tr>
-<tr><td>Proof before the review</td><td>A person must not find what a test can find</td><td>The full check runs one time at the land. Before that, <code>/blast-radius</code> looks for effects outside the diff, and <code>/interrogate</code> asks models from different providers for faults.</td></tr>
-<tr><td>One clear description</td><td>The reviewer does not have to read a thread</td><td>The land writes one description that lists each task that the pull request closes. A later change goes into the description, not into a new comment.</td></tr>
-<tr><td>A stable history</td><td>A commit that the reviewer has read does not change</td><td>The Git hooks refuse a force push. No agent amends or rebases.</td></tr>
-</tbody>
-</table>
-<p>These are the steps for a repository with protected branches, which is tier 3:</p>
-<ol>
-<li>
-<p>Review the goal branch before any other person reads it.</p>
-<pre><code>/blast-radius</code></pre>
-<p>Finds what the change can break outside the diff. A fault that I find here costs minutes. The same fault in a review costs a day.</p>
-</li>
-<li>
-<p>Land the goal.</p>
-<pre><code>raspy-implement land OWNER/REPO</code></pre>
-<p>Runs the full check one time, pushes the goal branch one time and opens one draft pull request.</p>
-</li>
-<li>
-<p>Read the diff of the pull request, mark it as ready and merge it. This step is mine. No agent merges.</p>
-</li>
-<li>
-<p>Close the goal.</p>
-<pre><code>raspy-implement finish OWNER/REPO PR</code></pre>
-<p>Closes the tasks that the pull request held and removes the goal branch.</p>
-</li>
-</ol>
-<p>The agents use GitHub as little as possible: one push and one pull request for each goal. They do not ask for the state of CI again and again, and they post no status comments.</p>
-<p>The size of the pull request is decided at the start, not at the end. If the diff of a goal is too large to read in one sitting, the goal was too large. I divide it into two goals when I write the tasks, not when the review starts.</p>
-</section>
-
-<section id="local">
-<h2>12. Local models</h2>
-<p>Most agent work uses models through an API. You can also run a model on your own machine. You pay nothing for each token, and no data leaves the machine. The limit is memory, so a local model is much smaller and weaker than a large hosted one. I use one for small work and to learn how models run.</p>
-<dl>
-<dt>Parameters</dt>
-<dd>The number of weights in a model. "9B" means 9 billion. More parameters usually give a better model and need more memory.</dd>
-<dt>Quantization</dt>
-<dd>A way to store each weight in fewer bits. Q8 uses approximately 8 bits for each weight and loses almost no quality. Q4 uses approximately 4 bits, is half the size and loses a little. One 9B model is 9.8 GB at Q8 and 5.8 GB at Q4.</dd>
-<dt>GGUF</dt>
-<dd>A file format for local models. One file holds the weights and the data that the program needs to run them.</dd>
-<dt>llama.cpp</dt>
-<dd>An open-source program for inference on ordinary hardware. Its server gives a local HTTP API in the same form as the API of OpenAI.</dd>
-<dt>Memory fit</dt>
-<dd>The model file and the context must both fit in memory. This is the first limit. On a machine with 16 GB, a 9B model at Q4 fits and a 30B model does not.</dd>
-</dl>
-<ol>
-<li>
-<p>Serve a model.</p>
-<pre><code>llama-server -m MODEL.gguf --host 127.0.0.1 --port 8012 -c 32768 -np 2</code></pre>
-<p>Starts the API on the local machine only. <code>-c</code> is the context length in tokens. <code>-np</code> is the number of requests that it handles at the same time.</p>
-</li>
-<li>
-<p>Measure its speed.</p>
-<pre><code>llama-bench -m MODEL.gguf</code></pre>
-<p>Prints how many tokens your hardware can process each second.</p>
-</li>
-</ol>
-<p>I use local models only for inference. My next step is evaluation: my own tasks, with known answers and a score. That is also the way to choose a model for agent work.</p>
-</section>
-
-<section id="start">
-<h2>13. Where to start</h2>
-<p>You do not need my tools to use the method. These steps use only Git and one agent program.</p>
-<ol>
-<li>
-<p>Start an agent in a repository that you can afford to lose.</p>
-<pre><code>claude</code></pre>
-<p>Ask it to explain the repository. Look at which files it reads and which commands it runs.</p>
-</li>
-<li>
-<p>Ask for one small change with a test. Then read what it changed.</p>
-<pre><code>git diff</code></pre>
-<p>Read the diff, not the agent's summary. This is the habit that matters most.</p>
-</li>
-<li>
-<p>Write one check command for the project, for example <code>bin/check</code>, that runs the tests and the lint. Name it in <code>CLAUDE.md</code>, so that each session knows it.</p>
-</li>
-<li>
-<p>Run an agent with no conversation.</p>
-<pre><code>claude -p "Run bin/check and fix the first failure"</code></pre>
-<p>The agent works and stops. You read the result and the diff.</p>
-</li>
-<li>
-<p>Give a second agent its own files.</p>
-<pre><code>git worktree add ../task-1 -b task-1</code></pre>
-<p>Makes a second working folder on a new branch. Start the second agent there. The two agents then work on separate copies of the files.</p>
-</li>
-<li>
-<p>Add one hook. Write a <code>PreToolUse</code> hook that refuses one command that you never want, for example a force push. The hook gets the tool call as JSON on standard input. In Claude Code, exit code 2 refuses the call.</p>
-</li>
-</ol>
-<p>After these six steps you have each part of the method in a small form: context, a check, a headless run, isolation and one limit in code. Everything else builds on these parts.</p>
-</section>
-
-<section id="links">
-<h2>14. Use my setup: links and install steps</h2>
-<p>You do not need my machine to use my tools. The parts in this table are public. Each link goes to the source. If this page and a README there do not agree, the README is correct.</p>
-<table border="1" cellpadding="6" cellspacing="0">
-<thead>
-<tr><th>Part</th><th>Link</th><th>What you get</th><th>Explained in</th></tr>
-</thead>
-<tbody>
-<tr><td>My plugins</td><td><a href="https://github.com/raulduk3/raspy">github.com/raulduk3/raspy</a></td><td>A marketplace with six plugins for Claude Code, Codex, Pi and Antigravity. MIT license.</td><td>Parts 5 to 7, 10 and 11</td></tr>
-<tr><td>Plugin <code>spec</code></td><td><a href="https://github.com/raulduk3/raspy/tree/main/plugins/spec">plugins/spec</a></td><td>The specification tree, the command <code>raspy-spec</code>, and the skills <code>grill</code>, <code>intake</code>, <code>distill</code> and <code>spec-lint</code></td><td>Part 6</td></tr>
-<tr><td>Plugin <code>rules</code></td><td><a href="https://github.com/raulduk3/raspy/tree/main/plugins/rules">plugins/rules</a></td><td>The repository tiers, the shell guard, the Git hooks, the check at the end of a session, the commands <code>raspy-project</code> and <code>ai-guardrails</code>, and the skill <code>develop</code>, which is a general version of my entry file</td><td>Part 7</td></tr>
-<tr><td>Plugin <code>sessions</code></td><td><a href="https://github.com/raulduk3/raspy/tree/main/plugins/sessions">plugins/sessions</a></td><td>One title format and one index for the sessions of all agent programs, the usage of each account, and the skill <code>development-workspace</code></td><td>Part 8</td></tr>
-<tr><td>Plugin <code>implement</code></td><td><a href="https://github.com/raulduk3/raspy/tree/main/plugins/implement">plugins/implement</a></td><td>The loop and the forge: <code>raspy-implement</code>, <code>raspy-forge</code>, task files, and the skills <code>implement</code>, <code>land</code>, <code>new-repo</code> and <code>adopt-repo</code></td><td>Parts 10 and 11</td></tr>
-<tr><td>Plugin <code>method</code></td><td><a href="https://github.com/raulduk3/raspy/tree/main/plugins/method">plugins/method</a></td><td>The 34 engineering skills. Part 5 names some of them: <code>raspy</code>, <code>architect</code>, <code>arena</code>, <code>how</code>, <code>why</code>, <code>teach</code>, <code>interrogate</code>, <code>blast-radius</code>, <code>tdd</code>, <code>unslop</code>, <code>reflect</code> and <code>principles</code>, which holds 24 principles in one file. A table in the plugin gives the source of each.</td><td>Part 5</td></tr>
-<tr><td>Plugin <code>calc</code></td><td><a href="https://github.com/raulduk3/raspy/tree/main/plugins/calc">plugins/calc</a></td><td>The command <code>raspy-calc</code>: exact arithmetic with a signed receipt, so the model does not have to calculate</td><td>Not in this post</td></tr>
-<tr><td>The source of the engineering skills</td><td><a href="https://github.com/cursor/plugins/tree/main/pstack">github.com/cursor/plugins, folder pstack</a></td><td>pstack, which Lauren Tan wrote for Cursor. MIT license. Her main skill is called <code>poteto-mode</code>. My adapted version in raspy is called <code>/raspy</code>.</td><td>Part 5</td></tr>
-<tr><td>The second source of the engineering skills</td><td><a href="https://github.com/mattpocock/skills">github.com/mattpocock/skills</a></td><td>The skills of Matt Pocock. MIT license. Parts of them are in my skills <code>grill</code>, <code>intake</code>, <code>interrogate</code>, <code>teach</code> and <code>perfect-docs</code>.</td><td>Part 5</td></tr>
-<tr><td>Local models</td><td><a href="https://github.com/ggml-org/llama.cpp">github.com/ggml-org/llama.cpp</a></td><td>The program that runs a model on your own machine</td><td>Part 12</td></tr>
-<tr><td>My dotfiles</td><td><a href="https://github.com/raulduk3/raulduk3">github.com/raulduk3/raulduk3</a></td><td>My zsh and Neovim settings</td><td>Not in this post</td></tr>
-<tr><td>The documentation of Claude Code</td><td><a href="https://code.claude.com/docs/en/skills">skills</a>, <a href="https://code.claude.com/docs/en/plugins">plugins</a>, <a href="https://code.claude.com/docs/en/plugin-marketplaces">marketplaces</a>, <a href="https://code.claude.com/docs/en/hooks">hooks</a></td><td>The rules for each part that this post names</td><td>Parts 5 and 7</td></tr>
-</tbody>
-</table>
-
-<h3>Install my plugins in Claude Code</h3>
-<p>These four plugins build on each other, in this order: <code>spec</code>, <code>rules</code>, <code>sessions</code>, <code>implement</code>. Install them in this order, and stop after the last one that you want. The plugins <code>method</code> and <code>calc</code> do not depend on the others, so you can install each one alone.</p>
-<ol>
-<li>
-<p>Add the marketplace once.</p>
-<pre><code>/plugin marketplace add raulduk3/raspy</code></pre>
-<p>Tells Claude Code where the list of my plugins is. It installs nothing.</p>
-</li>
-<li>
-<p>Install the specification plugin. Its one hook refuses a direct edit of a specification file, and only in a project where you turned this control on. This makes it a safe first step.</p>
-<pre><code>/plugin install spec@raspy</code></pre>
-<p>Adds the command <code>raspy-spec</code> and four skills. Try it: give a goal to a session and say "spec this out".</p>
-</li>
-<li>
-<p>Read what the next plugin brings before you install it.</p>
-<pre><code>claude plugin details rules@raspy</code></pre>
-<p>Prints the hooks and the token cost of the plugin. Run it in a terminal.</p>
-</li>
-<li>
-<p>Install the rules plugin. Read its README first: its hooks refuse some shell commands and run the check of a project when a session stops. That is their purpose, but you should know it before it happens.</p>
-<pre><code>/plugin install rules@raspy</code></pre>
-<p>Adds the guard, the Git hooks and the command <code>raspy-project</code>.</p>
-</li>
-<li>
-<p>Install the other four when you want them.</p>
-<pre><code>/plugin install sessions@raspy
+        <h3>Use my tools</h3>
+        <p>
+          raspy is public, with an MIT license. In Claude Code, add the
+          marketplace one time, then install the plugins that you want.
+        </p>
+        <pre><code>/plugin marketplace add raulduk3/raspy</code></pre>
+        <pre><code>/plugin install spec@raspy
+/plugin install rules@raspy
+/plugin install sessions@raspy
 /plugin install implement@raspy
 /plugin install method@raspy
 /plugin install calc@raspy</code></pre>
-<p><code>sessions</code> gives the titles and the index. <code>implement</code> gives <code>raspy-implement</code> and <code>raspy-forge</code>. <code>method</code> gives the engineering skills, with <code>/raspy</code> as the place to start. <code>calc</code> gives <code>raspy-calc</code>.</p>
-</li>
-</ol>
-<p>Two notes from the README. Claude Code copies an installed plugin into its own cache folder. The plugins find each other through the variable <code>RASPY_HOME</code>, so set it to a clone of the repository when a command of one plugin must use a different plugin. Also, the hooks must come from only one place on each machine. If a settings file already holds the raspy hooks, it sets the variable <code>RASPY_HOOKS=settings</code>. The hooks of the plugins then do nothing, so no hook runs twice.</p>
-<p>A skill from an installed plugin has the name of the plugin in front of its own, for example <code>/method:raspy</code>. On my server, an installer links each skill into the home folder, so I type <code>/raspy</code>.</p>
-<p>You can also read everything without an install. Each plugin folder has its commands, its hooks, its skills, its tests and its specification.</p>
-<pre><code>git clone https://github.com/raulduk3/raspy</code></pre>
-
-<h3>What is not public</h3>
-<p>One repository defines my server: its services, its roles, its accounts and the values of my entry file, for example my list of words. It is private, and this page has no link to it and no data from it. Parts 4, 7 and 8 describe its ideas. The plugin <code>rules</code> has a general version of the entry file and a template for a role. To build the same thing, write your own values, roles and list of words. They must fit your work, so a copy of mine would not help you.</p>
-</section>
-
-</article>
-</body>
+        <p>
+          The first four build on each other in this order, so stop after the
+          last one that you want. Read the README of <code>rules</code> before
+          you install it: its hooks refuse some shell commands, and they run the
+          check of a project when a session stops. The plugins
+          <code>method</code> and <code>calc</code> work alone.
+        </p>
+        <ul>
+          <li>
+            <a href="https://github.com/raulduk3/raspy"
+              >github.com/raulduk3/raspy</a
+            >: the six plugins, each with its commands, hooks, skills, tests and
+            specification. If this page and a README there do not agree, the
+            README is correct.
+          </li>
+          <li>
+            <a href="https://github.com/cursor/plugins/tree/main/pstack"
+              >pstack</a
+            >, which Lauren Tan wrote for Cursor, and
+            <a href="https://github.com/mattpocock/skills"
+              >the skills of Matt Pocock</a
+            >: the two public sources of my engineering skills.
+          </li>
+          <li>
+            The documentation of Claude Code:
+            <a href="https://code.claude.com/docs/en/skills">skills</a>,
+            <a href="https://code.claude.com/docs/en/plugins">plugins</a> and
+            <a href="https://code.claude.com/docs/en/hooks">hooks</a>.
+          </li>
+        </ul>
+        <p>
+          One repository is not public: the one that defines my own machine,
+          with its roles, its accounts and my list of words. You do not need it.
+          Write your own values, because they must fit your work.
+        </p>
+      </section>
+    </article>
+  </body>
 </html>
