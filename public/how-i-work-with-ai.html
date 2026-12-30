@@ -216,9 +216,8 @@
           do not have.
         </p>
         <p>
-          I do not want four sets of habits. One command of raspy,
-          <code>ai-guardrails install</code>, gives each program the same parts,
-          in the form that the program accepts.
+          I do not want four sets of habits. The installer of raspy gives each
+          program the same parts, in the form that the program accepts.
         </p>
         <table border="1" cellpadding="6" cellspacing="0">
           <thead>
@@ -476,7 +475,7 @@
             <tr>
               <th>Situation</th>
               <th>The risk</th>
-              <th>What I start</th>
+              <th>What I say</th>
             </tr>
           </thead>
           <tbody>
@@ -486,12 +485,12 @@
                 The project grows with no specification and no check, and it is
                 hard to add them later
               </td>
-              <td><code>/new-repo</code></td>
+              <td>"Start a new project"</td>
             </tr>
             <tr>
               <td>A project that exists, and that my tools do not know</td>
               <td>The agent guesses the rules of the project</td>
-              <td><code>/adopt-repo</code></td>
+              <td>"Adopt this repository"</td>
             </tr>
             <tr>
               <td>
@@ -512,7 +511,7 @@
         <ol>
           <li>
             <p>Make the repository.</p>
-            <pre><code>/new-repo</code></pre>
+            <pre><code>Start a new project in the folder NAME</code></pre>
             <p>
               Asks only three things: the folder, if the project is personal or
               professional, and if it needs GitHub now. Then it makes the
@@ -524,7 +523,7 @@
           </li>
           <li>
             <p>Give it the goal in plain words.</p>
-            <pre><code>/intake</code></pre>
+            <pre><code>Spec this out: GOAL IN PLAIN WORDS</code></pre>
             <p>
               Asks me each open question and writes the first requirements after
               I accept them. Then it writes the first tasks. The first task
@@ -552,7 +551,7 @@
         <ol>
           <li>
             <p>Examine the repository.</p>
-            <pre><code>/adopt-repo</code></pre>
+            <pre><code>Adopt this repository</code></pre>
             <p>
               Writes no file in the repository. It finds the languages, the
               build files, the commands that can be the check, the branches that
@@ -617,10 +616,9 @@
           </li>
           <li>
             <strong>Make the first change small.</strong>
-            <code>/how X</code> explains how a part works and where new code
-            must go. <code>/raspy X</code> then makes one change in small
-            verified steps. A small first pull request shows me how the team
-            reviews.
+            First I ask how a part works and where new code must go. Then I ask
+            for one change in small verified steps. A small first pull request
+            shows me how the team reviews.
           </li>
         </ol>
         <p>
@@ -714,6 +712,11 @@
         </p>
 
         <h3>The steps</h3>
+        <p>
+          I type no command in these steps. I say what I want in plain words.
+          The agent selects the skill, runs the commands, and the guard reads
+          each command. Each block shows what I say.
+        </p>
 
         <ol>
           <li>
@@ -721,8 +724,8 @@
               <strong>Define the specification.</strong> I start with the notes
               of a meeting or with an idea in plain words.
             </p>
-            <pre><code>/distill</code></pre>
-            <pre><code>/intake CANDIDATE-ID</code></pre>
+            <pre><code>Distill these notes into candidate requirements</code></pre>
+            <pre><code>Take in the candidate CANDIDATE-ID</code></pre>
             <p>
               The first skill turns the notes into candidate requirements, and I
               choose. The second asks me the open questions and proposes the
@@ -759,7 +762,7 @@
             <p>
               <strong>Give each task to a worker on a smaller model.</strong>
             </p>
-            <pre><code>implement the tasks</code></pre>
+            <pre><code>Implement the tasks</code></pre>
             <p>
               Each ready task gets a headless worker in its own worktree, which
               is a second working folder of the same repository. A worker has a
@@ -771,26 +774,28 @@
           </li>
           <li>
             <p>
-              <strong>Build, test and lint in one folder.</strong> The full
-              check is the slow part: the build, the tests, the lint and the
-              types. If each worker runs it, a goal with 24 tasks runs it 25
-              times. So a worker runs only a short proof, the tests of its own
-              task.
+              <strong
+                >Build, test and lint one time for each state of the
+                files.</strong
+              >
+              The full check is the slow part: the build, the tests, the lint
+              and the types. I do not ask for it. It runs by itself, and never
+              more often than necessary.
             </p>
-            <pre><code>raspy-forge batch N N N</code></pre>
             <p>
-              The orchestrator puts a batch of results on the goal branch in one
-              check folder and runs the full check one time. The folder keeps
-              its build files, so no build starts from zero. For 24 tasks in
-              batches of 6, the full check runs 4 times. When a batch fails, a
-              search in halves finds the first bad task. Each good task becomes
-              one commit on the goal branch.
+              A worker runs the full check one time in its own worktree, before
+              it reports. The check records its result for the exact state of
+              the files, so the same state is not checked two times. The
+              worktree stays on disk with its build files, and the next task
+              uses it again, so no build starts from zero. The step that adds a
+              task to the goal branch runs no check. The land runs the full
+              check one time on the complete goal.
             </p>
           </li>
           <li>
             <p><strong>Review.</strong></p>
-            <pre><code>/blast-radius</code></pre>
-            <pre><code>/interrogate</code></pre>
+            <pre><code>Find what this change can break outside the diff</code></pre>
+            <pre><code>Ask models from other providers for faults in this change</code></pre>
             <p>
               The first skill finds what the change can break outside the diff.
               The second asks models from different providers for faults,
@@ -800,7 +805,7 @@
           </li>
           <li>
             <p><strong>Land.</strong></p>
-            <pre><code>/land</code></pre>
+            <pre><code>Land the goal</code></pre>
             <p>
               Shows what lands and runs the full check one last time. The
               application asks me first, and nothing lands without my yes.
@@ -848,9 +853,9 @@
           result.
         </p>
         <p>
-          For one small change, I do not use all of this. One command,
-          <code>/raspy</code>, takes one change through the same idea in one
-          session: understand, change in small steps, verify.
+          For one small change, I do not use all of this. I ask for the change,
+          and one skill takes it through the same idea in one session:
+          understand, change in small steps, verify.
         </p>
 
         <h3>Each step against the settings of the project</h3>
@@ -862,7 +867,7 @@
           <thead>
             <tr>
               <th>Step</th>
-              <th>What I start</th>
+              <th>What I say</th>
               <th>The settings that it reads</th>
               <th>The result</th>
             </tr>
@@ -870,7 +875,7 @@
           <tbody>
             <tr>
               <td>1. Take in a change</td>
-              <td><code>/distill</code></td>
+              <td>"Distill these notes"</td>
               <td>
                 <code>work.incoming</code>: where the candidates are.
                 <code>state</code> is a file outside the repository.
@@ -881,7 +886,7 @@
             </tr>
             <tr>
               <td>2. Change the specification</td>
-              <td><code>/intake</code></td>
+              <td>"Take in the candidate"</td>
               <td>
                 <code>layout</code>: the form of the specification files, or
                 <code>none</code>. <code>work.decisions</code>: with
@@ -894,7 +899,7 @@
             </tr>
             <tr>
               <td>3. Write the tasks</td>
-              <td><code>/intake</code></td>
+              <td>"Take in the candidate"</td>
               <td>
                 <code>work.tracker</code>: task files or GitHub issues.
                 <code>work.tasks</code>: <code>md</code> or <code>json</code>.
@@ -906,7 +911,7 @@
             </tr>
             <tr>
               <td>4. Start the goal</td>
-              <td><code>raspy-implement start</code></td>
+              <td>Nothing. The same skill starts the goal after I accept.</td>
               <td>
                 <code>git.tier</code>: at tier 1 there is no goal branch.
                 <code>git.base</code>: the branch that the goal starts from.
@@ -918,7 +923,7 @@
             </tr>
             <tr>
               <td>5. Give the tasks to workers</td>
-              <td><code>raspy-implement go</code></td>
+              <td>"Implement the tasks"</td>
               <td>
                 <code>git.slots</code>: how many workers run at the same time.
                 <code>git.large</code>: a worker gets only the folders of its
@@ -938,7 +943,7 @@
             </tr>
             <tr>
               <td>7. Fold</td>
-              <td><code>raspy-implement fold</code></td>
+              <td>Nothing. The orchestrator folds each finished task.</td>
               <td>
                 The scope of the task. <code>layout</code> and
                 <code>work.decisions</code>: a task without the label for it
@@ -948,7 +953,7 @@
             </tr>
             <tr>
               <td>8. Land</td>
-              <td><code>/land</code></td>
+              <td>"Land the goal"</td>
               <td>
                 <code>git.tier</code>: who lands and how.
                 <code>git.forge</code>: GitHub or a bare repository.
@@ -974,11 +979,13 @@
           <code>parts.tree</code> for the page of the specification, and
           <code>control</code> for the guard on the specification files.
         </p>
-        <pre><code>raspy-project show NAME</code></pre>
-        <pre><code>raspy-project set NAME KEY=VALUE --reason "TEXT"</code></pre>
+        <pre><code>Show the settings of this project</code></pre>
+        <pre><code>Set the check of this project to COMMAND, because REASON</code></pre>
         <p>
-          The first command prints the record. The second changes one setting.
-          It asks me to confirm, and it refuses a new value with no reason.
+          The first prompt prints the record with the reason of each setting.
+          The second changes one setting. The agent runs the command, the
+          application asks me to confirm, and a new value with no reason is
+          refused.
         </p>
 
         <h3>Where a task is, and its form</h3>
@@ -1005,7 +1012,7 @@
               </td>
               <td>
                 The default. It needs no network, and the tasks go with the
-                code. The batch check of step 5 reads only these files.
+                code.
               </td>
               <td>
                 The commit that adds the work to the goal branch closes the task
@@ -1107,13 +1114,12 @@ What to build, the acceptance criteria, and the sections of the specification th
           a worker. A task for a person, for example a decision, stays with that
           person.
         </p>
-        <pre><code>raspy-implement tasks OWNER/REPO new "TITLE" --scope PATHS</code></pre>
-        <pre><code>raspy-implement tasks OWNER/REPO check</code></pre>
+        <pre><code>Write a task: TITLE</code></pre>
+        <pre><code>Check the tasks</code></pre>
         <p>
-          The first command writes a draft of a task. The second checks each
-          task file. Usually I do not write tasks by hand:
-          <code>/intake</code> writes them from the specification change that I
-          accepted.
+          The first prompt writes a draft of a task. The second checks each task
+          file. Usually I ask for neither: the skill that changes the
+          specification also writes the tasks.
         </p>
       </section>
 
@@ -1174,81 +1180,77 @@ What to build, the acceptance criteria, and the sections of the specification th
         <h2>8. The first steps without my tools</h2>
         <p>
           You do not need my tools to use the method. These six steps use only
-          Git and one agent program.
+          Git and one agent program. You type no command. Each block shows what
+          you say to the agent.
         </p>
         <ol>
           <li>
-            <p>Start an agent in a repository that you can afford to lose.</p>
-            <pre><code>claude</code></pre>
             <p>
-              Ask it to explain the repository. Look at which files it reads and
-              which commands it runs.
+              Open an agent program in a repository that you can afford to lose.
+            </p>
+            <pre><code>Explain this repository</code></pre>
+            <p>
+              Look at which files the agent reads and which commands it runs.
             </p>
           </li>
           <li>
-            <p>
-              Ask for one small change with a test. Then read what it changed.
-            </p>
-            <pre><code>git diff</code></pre>
+            <p>Ask for one small change with a test. Then ask for the diff.</p>
+            <pre><code>Show me the diff</code></pre>
             <p>
               Read the diff, not the summary of the agent. This is the habit
               that matters most.
             </p>
           </li>
           <li>
-            <p>
-              Write one check command for the project, for example
-              <code>bin/check</code>, that runs the tests and the lint. Name it
-              in <code>CLAUDE.md</code>, so that each session knows it.
-            </p>
+            <p>Give the project one check.</p>
+            <pre><code>Write one check command that runs the tests and the lint, and name it in the instruction file</code></pre>
+            <p>Each later session then knows how to prove its work.</p>
           </li>
           <li>
-            <p>Run an agent with no conversation.</p>
-            <pre><code>claude -p "Run bin/check and fix the first failure"</code></pre>
-            <p>The agent works and stops. You read the result and the diff.</p>
+            <p>Give the agent a task and go away.</p>
+            <pre><code>Run the check and fix the first failure. Do not ask me questions.</code></pre>
+            <p>
+              When the agent stops, read the result and the diff. Do not read
+              the conversation.
+            </p>
           </li>
           <li>
             <p>Give a second agent its own files.</p>
-            <pre><code>git worktree add ../task-1 -b task-1</code></pre>
+            <pre><code>Start a second agent for this task in its own worktree</code></pre>
             <p>
-              Makes a second working folder on a new branch. Start the second
-              agent there. The two agents then work on separate copies of the
-              files.
+              A worktree is a second working folder of the same repository. The
+              two agents then work on separate copies of the files.
             </p>
           </li>
           <li>
+            <p>Add one limit in code.</p>
+            <pre><code>Write a hook that refuses a force push, and show me that it refuses</code></pre>
             <p>
-              Add one hook. Write a <code>PreToolUse</code> hook that refuses
-              one command that you never want, for example a force push. The
-              hook gets the tool call as JSON on standard input. In Claude Code,
-              exit code 2 refuses the call.
+              A hook is ordinary code that the agent program starts before each
+              command. From now on, this rule does not depend on a prompt.
             </p>
           </li>
         </ol>
         <p>
           After these six steps you have each part of the method in a small
-          form: context, a check, a headless run, isolation and one limit in
-          code.
+          form: context, a check, work with no person present, isolation and one
+          limit in code.
         </p>
 
         <h3>Use my tools</h3>
         <p>
-          raspy is public, with an MIT license. In Claude Code, add the
-          marketplace one time, then install the plugins that you want.
+          raspy is public, with an MIT license. To install it in Claude Code,
+          say this:
         </p>
-        <pre><code>/plugin marketplace add raulduk3/raspy</code></pre>
-        <pre><code>/plugin install spec@raspy
-/plugin install rules@raspy
-/plugin install sessions@raspy
-/plugin install implement@raspy
-/plugin install method@raspy
-/plugin install calc@raspy</code></pre>
+        <pre><code>Add the plugin marketplace raulduk3/raspy and install the plugins spec and rules</code></pre>
         <p>
-          The first four build on each other in this order, so stop after the
-          last one that you want. Read the README of <code>rules</code> before
-          you install it: its hooks refuse some shell commands, and they run the
-          check of a project when a session stops. The plugins
-          <code>method</code> and <code>calc</code> work alone.
+          Four plugins build on each other in this order: <code>spec</code>,
+          <code>rules</code>, <code>sessions</code>, <code>implement</code>.
+          Install them in this order, and stop after the last one that you want.
+          Read the README of <code>rules</code> before you install it: its hooks
+          refuse some shell commands, and they run the check of a project when a
+          session stops. The plugins <code>method</code> and
+          <code>calc</code> work alone.
         </p>
         <ul>
           <li>
