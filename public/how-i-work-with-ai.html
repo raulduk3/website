@@ -25,8 +25,7 @@
         </p>
         <p>
           You need to know Git and how to use a terminal. You do not need to
-          know AI. The book has seven short chapters. You can read it in fifteen
-          minutes.
+          know AI. The book has seven short chapters.
         </p>
       </header>
 
@@ -203,8 +202,100 @@
         <p>
           A control that covers only one door is not a control. So my rules
           cannot be in a prompt. They must be below all the doors, in code that
-          each agent meets: in the hooks of each agent program and in the hooks
-          of Git. This was the first reason for raspy.
+          each agent meets. This was the first reason for raspy.
+        </p>
+
+        <h3>Four agent programs, one set of rules</h3>
+        <p>
+          I use four agent programs: Claude Code, Codex, Pi and Antigravity.
+          Each one reaches different models and has different strong points.
+          Claude Code has the most parts built in: instruction files, hooks,
+          permission rules, skills, plugins and session names. The other
+          programs have some of these parts in a different form, and some they
+          do not have.
+        </p>
+        <p>
+          I do not want four sets of habits. One command of raspy,
+          <code>ai-guardrails install</code>, gives each program the same parts,
+          in the form that the program accepts.
+        </p>
+        <table border="1" cellpadding="6" cellspacing="0">
+          <thead>
+            <tr>
+              <th>Part</th>
+              <th>Claude Code</th>
+              <th>Codex</th>
+              <th>Pi</th>
+              <th>Antigravity</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>The standing instructions of each session</td>
+              <td>An include in its instruction file</td>
+              <td>The same text in its own file</td>
+              <td>The same text in its own file</td>
+              <td>It reads the file of Codex through a link</td>
+            </tr>
+            <tr>
+              <td>The skills</td>
+              <td>Installed</td>
+              <td>Installed</td>
+              <td>Installed</td>
+              <td>Installed</td>
+            </tr>
+            <tr>
+              <td>A guard that reads each shell command</td>
+              <td>A hook</td>
+              <td>A hook, after I approve it, and command rules</td>
+              <td>An extension</td>
+              <td>A hook and a deny list</td>
+            </tr>
+            <tr>
+              <td>A guard that reads each file edit</td>
+              <td>A hook</td>
+              <td>None</td>
+              <td>None</td>
+              <td>None</td>
+            </tr>
+            <tr>
+              <td>A session title in one format, and one index</td>
+              <td>A hook</td>
+              <td>A hook</td>
+              <td>An extension</td>
+              <td>None</td>
+            </tr>
+            <tr>
+              <td>One model file for each kind of work</td>
+              <td>Yes</td>
+              <td>Yes</td>
+              <td>Yes</td>
+              <td>No</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          The table has empty places, and I do not hide them. The hooks of Git
+          are the layer below all four programs. They apply to each commit and
+          each push, from an agent and from my own terminal. So a program with
+          fewer guards still cannot push a protected branch or force a push.
+        </p>
+        <p>
+          A guard stops a mistake before it causes damage. It is not a sandbox.
+          I do not give an agent with no person present the three things
+          together that make a leak possible: private data, content from other
+          people, and a way to send data out.
+        </p>
+
+        <h3>Know what runs</h3>
+        <p>
+          With four programs and many sessions, I must see what runs. Each
+          session gets a title in one format:
+          <code>purpose(area): Description</code>. One index lists the sessions
+          of Claude Code, Codex and Pi, and I can continue each of them from one
+          menu. One command shows the usage that each account has left, and a
+          resolver gives each new session an account. Without these parts, ten
+          sessions are ten windows with no names.
         </p>
       </section>
 
@@ -291,12 +382,78 @@
           from the agent. The agent reported the refusal and did not try to get
           around it.
         </p>
+
+        <h3>Why each project has its own settings</h3>
         <p>
-          The limits are not the same for each repository. Each repository has a
-          tier, from a personal project where the agent can push, to company
-          code where the agent can only open a draft pull request. An agent
-          finds the tier before it changes a file. In each tier above the first,
-          only I put work into the main branch.
+          My projects are not the same. One is a personal website, where an
+          agent can push to the main branch. One is company code, where an agent
+          can only open a draft pull request. One has a full specification, and
+          one has none. One set of rules for all of them is too strict for the
+          website or too weak for the company code.
+        </p>
+        <p>
+          So each project has one record with a small number of settings. Each
+          setting answers one question that an agent must not guess.
+        </p>
+        <table border="1" cellpadding="6" cellspacing="0">
+          <thead>
+            <tr>
+              <th>Setting</th>
+              <th>The question</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Tier</td>
+              <td>
+                Which branches can an agent make, and who puts work into the
+                main branch? There are five tiers, from a folder with no Git to
+                a fork of the code of a different person.
+              </td>
+            </tr>
+            <tr>
+              <td>Check</td>
+              <td>Which one command proves that the code is correct?</td>
+            </tr>
+            <tr>
+              <td>Specification</td>
+              <td>Does the project have one, and in which layout?</td>
+            </tr>
+            <tr>
+              <td>Tasks</td>
+              <td>
+                Are the tasks files in the repository or issues on GitHub?
+              </td>
+            </tr>
+            <tr>
+              <td>Workers</td>
+              <td>How many workers can run at the same time?</td>
+            </tr>
+            <tr>
+              <td>Parts</td>
+              <td>Which controls of raspy are on for this project?</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>Three properties of the record matter:</p>
+        <ul>
+          <li>
+            Each setting has a written reason, so I know later why it has that
+            value.
+          </li>
+          <li>
+            An agent cannot change a setting. A command changes it after I
+            confirm.
+          </li>
+          <li>
+            The record is outside the repository. An agent that edits the
+            repository does not edit its own rules.
+          </li>
+        </ul>
+        <p>
+          At the start of a session, a hook reads the record and gives the agent
+          a short brief: the tier, the specification, the tasks and the check
+          command. The agent does not search and does not guess.
         </p>
         <p>
           That is the difference from vibe coding. I still give the agent a goal
@@ -309,58 +466,141 @@
       <section id="goal">
         <h2>5. One goal, from an idea to the main branch</h2>
         <p>
-          This chapter follows one goal through the method. Each block shows
-          what I type in a session. A word with a slash starts a skill, which is
-          a set of instructions for one kind of task.
+          This chapter follows one goal through the method. One idea makes it
+          efficient: each kind of work goes to the cheapest thing that can do
+          it. A decision goes to me. Judgment goes to the strongest model. Clear
+          work goes to a smaller model. Everything that code can do goes to
+          code.
         </p>
         <ol>
           <li>
             <p>
-              Start with the notes of a meeting, or with an idea in plain words.
+              <strong>Define the specification.</strong> I start with the notes
+              of a meeting or with an idea in plain words.
             </p>
             <pre><code>/distill</code></pre>
-            <p>
-              Turns the notes into candidate requirements on one page. I read
-              them and choose.
-            </p>
-          </li>
-          <li>
-            <p>Turn a candidate into work.</p>
             <pre><code>/intake CANDIDATE-ID</code></pre>
             <p>
-              Asks me the open questions and proposes the change to the
-              specification. After I accept, it makes the goal branch and writes
-              small tasks. Each task names the files that it can change and the
-              proof that it is done.
+              The first skill turns the notes into candidate requirements, and I
+              choose. The second asks me the open questions and proposes the
+              change to the specification. A wrong requirement is the most
+              expensive error, and this is the cheapest place to find it. I
+              answer each question one time here, so no worker has to ask it
+              later.
             </p>
           </li>
           <li>
-            <p>Build the tasks.</p>
+            <p>
+              <strong>Write the tasks.</strong> After I accept the change, the
+              same skill makes the goal branch and writes small tasks. Each task
+              names the paths that it can change, the tasks that it depends on,
+              and the proof that it is done. Two tasks that name different paths
+              can run at the same time with no conflict. The work is divided on
+              paper before any agent writes code.
+            </p>
+          </li>
+          <li>
+            <p>
+              <strong
+                >Give the goal to an orchestrator on the strongest
+                model.</strong
+              >
+              One session owns the goal. It writes a brief for each task, reads
+              the results and decides. It never writes code. A worker cannot ask
+              a question, so the brief must hold all that the worker needs: the
+              goal, the paths, the files to read, the commands that prove the
+              result and the things that are forbidden.
+            </p>
+          </li>
+          <li>
+            <p>
+              <strong>Give each task to a worker on a smaller model.</strong>
+            </p>
             <pre><code>implement the tasks</code></pre>
             <p>
-              Gives each ready task a headless worker in its own copy of the
-              files. A worker has a new context, does one task and stops. Each
-              finished task becomes one commit on the goal branch. A task that
-              changed a file outside its scope is refused.
+              Each ready task gets a headless worker in its own worktree, which
+              is a second working folder of the same repository. A worker has a
+              new context, does one task and stops. One model file names the
+              model for each kind of work: judgment, implementation and
+              mechanical work. The strongest model does not write code that a
+              smaller model writes correctly.
             </p>
           </li>
           <li>
-            <p>Look for side effects.</p>
-            <pre><code>/blast-radius</code></pre>
-            <p>Finds what the change can break outside the diff.</p>
+            <p>
+              <strong>Build, test and lint in one folder.</strong> The full
+              check is the slow part: the build, the tests, the lint and the
+              types. If each worker runs it, a goal with 24 tasks runs it 25
+              times. So a worker runs only a short proof, the tests of its own
+              task.
+            </p>
+            <pre><code>raspy-forge batch N N N</code></pre>
+            <p>
+              The orchestrator puts a batch of results on the goal branch in one
+              check folder and runs the full check one time. The folder keeps
+              its build files, so no build starts from zero. For 24 tasks in
+              batches of 6, the full check runs 4 times. When a batch fails, a
+              search in halves finds the first bad task. Each good task becomes
+              one commit on the goal branch.
+            </p>
           </li>
           <li>
-            <p>Land the goal.</p>
+            <p><strong>Review.</strong></p>
+            <pre><code>/blast-radius</code></pre>
+            <pre><code>/interrogate</code></pre>
+            <p>
+              The first skill finds what the change can break outside the diff.
+              The second asks models from different providers for faults,
+              because a different model is less likely to make the same mistake.
+              A check that passes is not a review. It is the condition for one.
+            </p>
+          </li>
+          <li>
+            <p><strong>Land.</strong></p>
             <pre><code>/land</code></pre>
             <p>
-              Shows what lands and runs the full check one time. The application
-              asks me first, and nothing lands without my yes.
+              Shows what lands and runs the full check one last time. The
+              application asks me first, and nothing lands without my yes.
             </p>
           </li>
         </ol>
+        <p>This table shows who does what in the seven steps:</p>
+        <table border="1" cellpadding="6" cellspacing="0">
+          <thead>
+            <tr>
+              <th>Who</th>
+              <th>What</th>
+              <th>Why</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>I</td>
+              <td>The requirements, the answers to open questions, the land</td>
+              <td>
+                These are decisions. Only the owner of the software can make
+                them.
+              </td>
+            </tr>
+            <tr>
+              <td>The strongest model</td>
+              <td>The plan, the briefs, the review</td>
+              <td>This work needs judgment, and there is little of it</td>
+            </tr>
+            <tr>
+              <td>Smaller models</td>
+              <td>The code of one task at a time</td>
+              <td>The task is clear, and there is much of it</td>
+            </tr>
+            <tr>
+              <td>Code</td>
+              <td>The check, the guards, the commits, the limits</td>
+              <td>Code is free, and it gives the same answer each time</td>
+            </tr>
+          </tbody>
+        </table>
         <p>
-          I did not write code in these five steps. I made the decisions: which
-          requirement, which change to the specification, and when to land. The
+          I did not write code in these seven steps. I made the decisions. The
           agents did the work between the decisions, and a check proved each
           result.
         </p>
