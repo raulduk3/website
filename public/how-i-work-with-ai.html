@@ -777,6 +777,140 @@
           <code>/raspy</code>, takes one change through the same idea in one
           session: understand, change in small steps, verify.
         </p>
+        <h3>Where a task is, and its form</h3>
+        <p>
+          A task is the whole request to a worker. The worker reads the task and
+          the parts of the specification that it names, and nothing else. Two
+          settings of the project record decide where the tasks are and which
+          form they have.
+        </p>
+        <table border="1" cellpadding="6" cellspacing="0">
+          <thead>
+            <tr>
+              <th>Where</th>
+              <th>What a task is</th>
+              <th>When I use it</th>
+              <th>How a task closes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>In the repository</td>
+              <td>
+                One file for each task in the folder <code>docs/tasks/</code>
+              </td>
+              <td>
+                The default. It needs no network, and the tasks go with the
+                code. The batch check of step 5 reads only these files.
+              </td>
+              <td>
+                The commit that adds the work to the goal branch closes the task
+              </td>
+            </tr>
+            <tr>
+              <td>On GitHub</td>
+              <td>An issue with the label <code>sprint-ready</code></td>
+              <td>
+                A project where people already plan their work in GitHub issues
+              </td>
+              <td>
+                After I merge the pull request, one command closes the issues
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          A task file has one of two forms. The Markdown form is the default. A
+          person can write it in one minute.
+        </p>
+        <pre><code># Canvas renderer
+
+Status: ready
+Labels: enhancement
+Scope: src/ui/
+Depends on: none
+
+What to build, the acceptance criteria, and the sections of the specification that apply.</code></pre>
+        <p>
+          The JSON form has typed fields, and the check of the project refuses a
+          file that does not agree with the schema.
+        </p>
+        <pre><code>{
+  "schema": "raspy/task@1",
+  "id": 12,
+  "title": "Group the price lines by visit",
+  "kind": "code",
+  "goal": "G-2",
+  "state": "ready",
+  "brief": "Price lines are one flat list today. Group the lines by visit and show the date of each visit.",
+  "depends_on": [11],
+  "work": { "scope": ["src/pricing/"] },
+  "acceptance": [
+    { "by": "test", "statement": "A job with two visits shows two groups.", "path": "tests/pricing.test.ts" },
+    { "by": "command", "statement": "The full check passes.", "run": "scripts/check" }
+  ],
+  "created": "2026-11-12"
+}</code></pre>
+        <table border="1" cellpadding="6" cellspacing="0">
+          <thead>
+            <tr>
+              <th></th>
+              <th>Markdown</th>
+              <th>JSON</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>File</td>
+              <td><code>docs/tasks/N-NAME.md</code></td>
+              <td><code>docs/tasks/N.json</code></td>
+            </tr>
+            <tr>
+              <td>Fields</td>
+              <td>Four lines and free text</td>
+              <td>
+                Typed fields. Each acceptance item says how it is verified: by a
+                test, a command or a review.
+              </td>
+            </tr>
+            <tr>
+              <td>Who checks the form</td>
+              <td>The task command</td>
+              <td>
+                The task command, and the schema in the check of the project
+              </td>
+            </tr>
+            <tr>
+              <td>When it is done</td>
+              <td>The file moves to <code>docs/tasks/done/</code></td>
+              <td>
+                The file stays. A commit with the line
+                <code>Closes: #N</code> closes the task.
+              </td>
+            </tr>
+            <tr>
+              <td>Best for</td>
+              <td>A small project, and tasks that a person writes</td>
+              <td>A project with many tasks, and tasks that programs read</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          The two forms have the same two important fields. The scope names the
+          paths that the task can change, and tasks that run at the same time
+          must have scopes that do not overlap. The dependencies name the tasks
+          that must be done first. Only a ready task with the two fields goes to
+          a worker. A task for a person, for example a decision, stays with that
+          person.
+        </p>
+        <pre><code>raspy-implement tasks OWNER/REPO new "TITLE" --scope PATHS</code></pre>
+        <pre><code>raspy-implement tasks OWNER/REPO check</code></pre>
+        <p>
+          The first command writes a draft of a task. The second checks each
+          task file. Usually I do not write tasks by hand:
+          <code>/intake</code> writes them from the specification change that I
+          accepted.
+        </p>
       </section>
 
       <section id="pr">
