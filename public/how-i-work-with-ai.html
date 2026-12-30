@@ -640,6 +640,81 @@
           work goes to a smaller model. Everything that code can do goes to
           code.
         </p>
+
+        <h3>The words</h3>
+        <p>Each word in this chapter has one meaning.</p>
+        <dl>
+          <dt>Project</dt>
+          <dd>One piece of software, in one or more repositories.</dd>
+          <dt>Record</dt>
+          <dd>
+            The file that holds the settings of one project. It is outside the
+            repository. Each setting has a value and a written reason.
+          </dd>
+          <dt>Specification</dt>
+          <dd>
+            The written statement of what the software must do. It has
+            requirements, which say what, and design items, which say how. Each
+            design item names its code and its tests.
+          </dd>
+          <dt>Incoming change</dt>
+          <dd>
+            A proposed change to the software that I did not accept yet. It
+            comes from a meeting, an email, an idea or a failure. It is also
+            called a candidate.
+          </dd>
+          <dt>Goal</dt>
+          <dd>
+            One logical change that I accepted. A goal is one change to the
+            specification and the set of tasks that make the code agree with it.
+            One goal has one branch, and it lands one time.
+          </dd>
+          <dt>Task</dt>
+          <dd>
+            One change to the code that makes the code agree with one part of
+            the specification. A task names the paths that it can change, the
+            tasks that must be done first, and its proof. It is small enough for
+            one worker.
+          </dd>
+          <dt>Worker</dt>
+          <dd>
+            An agent that a program starts for one task. It has a new context,
+            and it stops when the task is done.
+          </dd>
+          <dt>Slot</dt>
+          <dd>
+            The worktree of a worker: a separate working folder of the same
+            repository. A slot has no branch of its own, and the next task uses
+            it again.
+          </dd>
+          <dt>Check</dt>
+          <dd>
+            The one command of a project that proves that the code is correct:
+            the build, the tests, the lint and the types.
+          </dd>
+          <dt>Fold</dt>
+          <dd>
+            The step that adds the finished work of one task to the goal branch
+            as one commit.
+          </dd>
+          <dt>Land</dt>
+          <dd>The step that puts the goal branch into the base branch.</dd>
+          <dt>Tier</dt>
+          <dd>
+            The source control rules of a repository: which branches an agent
+            can make, and who lands.
+          </dd>
+        </dl>
+        <p>
+          The words make one chain. An incoming change alters the specification.
+          The change to the specification makes tasks. The tasks are a goal.
+          Each task changes the code, and the check proves the change. The land
+          puts the goal into the base branch. Nothing enters the code by a
+          different path.
+        </p>
+
+        <h3>The steps</h3>
+
         <ol>
           <li>
             <p>
@@ -777,6 +852,135 @@
           <code>/raspy</code>, takes one change through the same idea in one
           session: understand, change in small steps, verify.
         </p>
+
+        <h3>Each step against the settings of the project</h3>
+        <p>
+          No step has a value of its own. Each step reads the record of the
+          project. This table shows the full path with the name of each setting.
+        </p>
+        <table border="1" cellpadding="6" cellspacing="0">
+          <thead>
+            <tr>
+              <th>Step</th>
+              <th>What I start</th>
+              <th>The settings that it reads</th>
+              <th>The result</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1. Take in a change</td>
+              <td><code>/distill</code></td>
+              <td>
+                <code>work.incoming</code>: where the candidates are.
+                <code>state</code> is a file outside the repository.
+                <code>project</code> is a file in the repository that Git does
+                not track.
+              </td>
+              <td>Candidates on one page. No commit and no branch.</td>
+            </tr>
+            <tr>
+              <td>2. Change the specification</td>
+              <td><code>/intake</code></td>
+              <td>
+                <code>layout</code>: the form of the specification files, or
+                <code>none</code>. <code>work.decisions</code>: with
+                <code>none</code>, intake asks me and then changes the
+                specification. With <code>frozen</code>, intake changes no
+                specification. <code>control</code>: when it is on, a hook
+                refuses a direct edit of a specification file.
+              </td>
+              <td>One accepted change to the specification</td>
+            </tr>
+            <tr>
+              <td>3. Write the tasks</td>
+              <td><code>/intake</code></td>
+              <td>
+                <code>work.tracker</code>: task files or GitHub issues.
+                <code>work.tasks</code>: <code>md</code> or <code>json</code>.
+              </td>
+              <td>
+                The tasks of the goal, each with its scope, its dependencies and
+                its proof
+              </td>
+            </tr>
+            <tr>
+              <td>4. Start the goal</td>
+              <td><code>raspy-implement start</code></td>
+              <td>
+                <code>git.tier</code>: at tier 1 there is no goal branch.
+                <code>git.base</code>: the branch that the goal starts from.
+              </td>
+              <td>
+                The goal branch. Its first commit is the change to the
+                specification.
+              </td>
+            </tr>
+            <tr>
+              <td>5. Give the tasks to workers</td>
+              <td><code>raspy-implement go</code></td>
+              <td>
+                <code>git.slots</code>: how many workers run at the same time.
+                <code>git.large</code>: a worker gets only the folders of its
+                task.
+              </td>
+              <td>One worker in one slot for each ready task</td>
+            </tr>
+            <tr>
+              <td>6. Prove</td>
+              <td>Automatic, when a session stops</td>
+              <td>
+                <code>work.check</code>: the check command.
+                <code>work.env</code>: the variables that it needs.
+                <code>parts.check</code>: this control is on or off.
+              </td>
+              <td>A pass, or the agent goes back to work</td>
+            </tr>
+            <tr>
+              <td>7. Fold</td>
+              <td><code>raspy-implement fold</code></td>
+              <td>
+                The scope of the task. <code>layout</code> and
+                <code>work.decisions</code>: a task without the label for it
+                cannot change the specification.
+              </td>
+              <td>One commit for the task on the goal branch</td>
+            </tr>
+            <tr>
+              <td>8. Land</td>
+              <td><code>/land</code></td>
+              <td>
+                <code>git.tier</code>: who lands and how.
+                <code>git.forge</code>: GitHub or a bare repository.
+                <code>git.mode</code>: which account writes to GitHub, or none.
+              </td>
+              <td>
+                Tier 1: the base branch moves and is pushed. Tier 2: I land.
+                Tier 3: one push and one draft pull request.
+              </td>
+            </tr>
+            <tr>
+              <td>9. Tidy</td>
+              <td>A timer, one time each day</td>
+              <td><code>git.keep</code>: the branches that must stay</td>
+              <td>The merged branches and the old worktrees are gone</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          Four more settings switch the parts of raspy on or off for one
+          project: <code>parts.git</code> for the rules of the tier,
+          <code>parts.check</code> for the check at a stop,
+          <code>parts.tree</code> for the page of the specification, and
+          <code>control</code> for the guard on the specification files.
+        </p>
+        <pre><code>raspy-project show NAME</code></pre>
+        <pre><code>raspy-project set NAME KEY=VALUE --reason "TEXT"</code></pre>
+        <p>
+          The first command prints the record. The second changes one setting.
+          It asks me to confirm, and it refuses a new value with no reason.
+        </p>
+
         <h3>Where a task is, and its form</h3>
         <p>
           A task is the whole request to a worker. The worker reads the task and
